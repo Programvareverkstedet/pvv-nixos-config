@@ -55,7 +55,14 @@ in
     };
 
     php.options = lib.mkOption {
-      type = lib.types.attrsOf lib.types.str;
+      type = with lib.types; attrsOf (
+        nullOr (oneOf [
+          bool
+          int
+          float
+          str
+        ])
+      );
       default = {
         display_errors = "Off";
         display_startup_errors = "Off";
@@ -70,7 +77,6 @@ in
         "zend.assertions" = "-1";
         "zend.exception_ignore_args" = "On";
       };
-      apply = attrs: lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${v}") attrs);
     };
 
     # https://nixos.org/manual/nixpkgs/stable/#ssec-php-user-guide-installing-with-extensions
@@ -79,7 +85,9 @@ in
       readOnly = true;
       default = pkgs.php.buildEnv {
         extensions = cfg.php.extensions;
-        extraConfig = cfg.php.options;
+        extraConfig = lib.generators.toKeyValue {
+          mkKeyValue = lib.generators.mkKeyValueDefault { } " = ";
+        } (lib.filterAttrs (_: v: v != null) cfg.php.options);
       };
     };
 
