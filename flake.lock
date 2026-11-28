@@ -498,6 +498,7 @@
         "qotd": "qotd",
         "roowho2": "roowho2",
         "sops-nix": "sops-nix",
+        "ssp-theme": "ssp-theme",
         "worblehat": "worblehat"
       }
     },
@@ -628,6 +629,23 @@
         "ref": "master",
         "repo": "sops-nix",
         "type": "github"
+      }
+    },
+    "ssp-theme": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795903046,
+        "narHash": "sha256-XEpBWdnXir4BE8aOg/PMVzPHbn2p/HOkDyy/QlwK9Ec=",
+        "ref": "master",
+        "rev": "191209feced697d4a049444edcf8e286e335ff47",
+        "revCount": 12,
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/Drift/ssp-theme.git"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "https://git.pvv.ntnu.no/Drift/ssp-theme.git"
       }
     },
     "systems": {

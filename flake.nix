@@ -36,6 +36,11 @@
     nix-gitea-themes.url = "git+https://git.pvv.ntnu.no/Drift/nix-gitea-themes.git?ref=main";
     nix-gitea-themes.inputs.nixpkgs.follows = "nixpkgs";
 
+    ssp-theme = {
+      url = "git+https://git.pvv.ntnu.no/Drift/ssp-theme.git?ref=master";
+      flake = false;
+    };
+
     minecraft-heatmap.url = "git+https://git.pvv.ntnu.no/Projects/minecraft-heatmap.git?ref=main";
     minecraft-heatmap.inputs.nixpkgs.follows = "nixpkgs";
 

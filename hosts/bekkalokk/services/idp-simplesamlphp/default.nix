@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 let
   pwAuthScript = pkgs.writeShellApplication {
     name = "pwauth";
@@ -19,6 +19,7 @@ let
   package = pkgs.simplesamlphp.override {
     extra_files = {
       "modules/authpwauth/src/Auth/Source/PwAuth.php" = ./authpwauth.php;
+      "modules/themepvv" = inputs.ssp-theme;
     };
   };
 
@@ -113,9 +114,15 @@ let
 
     "enable.saml20-idp" = true;
 
+    "theme.use" = "themepvv:pvv";
+
+    "language.available" = [ "en" "no" "nn" ];
+    "language.default" = "no";
+
     "module.enable" = {
       "admin" = true;
       "authpwauth" = true;
+      "themepvv" = true;
     };
 
     "session.state.timeout" = 10 * 60;
