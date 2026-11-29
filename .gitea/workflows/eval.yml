@@ -1,6 +1,5 @@
 name: "Eval nix flake"
 on:
-  pull_request:
   push:
 jobs:
   evals:
