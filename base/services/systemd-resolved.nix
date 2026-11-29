@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, values, ... }:
 {
   services.resolved = {
     enable = lib.mkDefault true;
@@ -6,6 +6,8 @@
       DNSSEC = false; # Supposedly this keeps breaking and the default is to allow downgrades
       LLMNR = false;
       MulticastDNS = false;
+
+      Domains = values.defaultNetworkConfig.domains;
 
       # Use Quad9 as fallback if NTNU's DNS go poof.
       FallbackDNS = [
