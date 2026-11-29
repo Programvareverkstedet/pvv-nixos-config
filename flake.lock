@@ -44,11 +44,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793856800,
-        "narHash": "sha256-MUaai9t3QdOqRDUq5PWUF/2GLJwe2hxNCGnFzKcDmJg=",
+        "lastModified": 1795913877,
+        "narHash": "sha256-+8X4LEDYuAIuRd9zJQYyN5I/OO9SDpgEXxfoldM+trQ=",
         "ref": "main",
-        "rev": "9aa6f2793ce40aa18653ffd2ae9bc630df7ce7fa",
-        "revCount": 1097,
+        "rev": "b52487cfbef1d2cd9549d7dd05fb71bbc8f41f0e",
+        "revCount": 1116,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Drift/delete-your-element.git"
       },
