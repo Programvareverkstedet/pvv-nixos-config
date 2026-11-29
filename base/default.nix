@@ -43,6 +43,7 @@
     ./services/rsyslogd.nix
     ./services/scrutiny-collector.nix
     ./services/smartd.nix
+    ./services/systemd-resolved.nix
     ./services/thermald.nix
     ./services/timesyncd.nix
     ./services/uptimed.nix
