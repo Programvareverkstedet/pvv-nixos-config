@@ -147,46 +147,49 @@ in
     };
   };
 
-  systemd.services."prometheus-sql-exporter".serviceConfig = {
-    MemoryLow = "64M";
-    MemoryHigh = "192M";
-    MemoryMax = "256M";
-    RuntimeDirectory = "prometheus-sql-exporter";
-    LoadCredential = "postgresql_dibbler_password:${
-      config.sops.secrets."config/postgresql_dibbler_password".path
-    }";
-    ExecStartPre = let
-      jqFilter = pkgs.writeText "prometheus-sql-exec-start-jq-filter" ''
-        ("postgres://pvv_vv:\($pw | gsub("\n"; ""))@postgres.pvv.ntnu.no") as $pg_uri
-        | $config[0]
-        | .jobs[0].connections[0] = $pg_uri
-      '';
+  systemd.services."prometheus-sql-exporter" = {
+    environment.LOGLEVEL = "info";
+    serviceConfig = {
+      MemoryLow = "64M";
+      MemoryHigh = "192M";
+      MemoryMax = "256M";
+      RuntimeDirectory = "prometheus-sql-exporter";
+      LoadCredential = "postgresql_dibbler_password:${
+        config.sops.secrets."config/postgresql_dibbler_password".path
+      }";
+      ExecStartPre = let
+        jqFilter = pkgs.writeText "prometheus-sql-exec-start-jq-filter" ''
+          ("postgres://pvv_vv:\($pw | gsub("\n"; ""))@postgres.pvv.ntnu.no") as $pg_uri
+          | $config[0]
+          | .jobs[0].connections[0] = $pg_uri
+        '';
 
-      configFile =
-        if cfg.configFile != null
-          then cfg.configFile
-          else let
-            nameInline = lib.mapAttrsToList (k: v: v // { name = k; });
-            renameStartupSql = j: removeAttrs (j // { startup_sql = j.startupSql; }) [ "startupSql" ];
-            configuration = {
-              jobs = map renameStartupSql (
-                nameInline (lib.mapAttrs (k: v: (v // { queries = nameInline v.queries; })) cfg.configuration.jobs)
-              );
-            };
-          in builtins.toFile "config.yaml" (builtins.toJSON configuration);
-    in ''
-      |${lib.getExe pkgs.jq} \
-      --null-input \
-      --compact-output \
-      --slurpfile config '${configFile}' \
-      --rawfile pw '%d/postgresql_dibbler_password' \
-      --from-file '${jqFilter}' \
-      > /run/prometheus-sql-exporter/config.yaml
-    '';
-    ExecStart = lib.mkForce ''
-      ${lib.getExe pkgs.prometheus-sql-exporter} \
-        -web.listen-address ${config.services.prometheus.exporters.sql.listenAddress}:${toString config.services.prometheus.exporters.sql.port} \
-        -config.file /run/prometheus-sql-exporter/config.yaml
-    '';
+        configFile =
+          if cfg.configFile != null
+            then cfg.configFile
+            else let
+              nameInline = lib.mapAttrsToList (k: v: v // { name = k; });
+              renameStartupSql = j: removeAttrs (j // { startup_sql = j.startupSql; }) [ "startupSql" ];
+              configuration = {
+                jobs = map renameStartupSql (
+                  nameInline (lib.mapAttrs (k: v: (v // { queries = nameInline v.queries; })) cfg.configuration.jobs)
+                );
+              };
+            in builtins.toFile "config.yaml" (builtins.toJSON configuration);
+      in ''
+        |${lib.getExe pkgs.jq} \
+        --null-input \
+        --compact-output \
+        --slurpfile config '${configFile}' \
+        --rawfile pw '%d/postgresql_dibbler_password' \
+        --from-file '${jqFilter}' \
+        > /run/prometheus-sql-exporter/config.yaml
+      '';
+      ExecStart = lib.mkForce ''
+        ${lib.getExe pkgs.prometheus-sql-exporter} \
+          -web.listen-address ${config.services.prometheus.exporters.sql.listenAddress}:${toString config.services.prometheus.exporters.sql.port} \
+          -config.file /run/prometheus-sql-exporter/config.yaml
+      '';
+    };
   };
 }
