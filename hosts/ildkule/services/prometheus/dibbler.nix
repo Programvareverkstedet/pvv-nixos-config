@@ -148,6 +148,9 @@ in
   };
 
   systemd.services."prometheus-sql-exporter".serviceConfig = {
+    MemoryLow = "64M";
+    MemoryHigh = "192M";
+    MemoryMax = "256M";
     RuntimeDirectory = "prometheus-sql-exporter";
     LoadCredential = "postgresql_dibbler_password:${
       config.sops.secrets."config/postgresql_dibbler_password".path

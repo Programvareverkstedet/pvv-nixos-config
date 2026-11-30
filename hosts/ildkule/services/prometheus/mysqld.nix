@@ -37,4 +37,10 @@ in {
       configFile = config.sops.templates."mysqld_exporter.conf".path;
     };
   };
+
+  systemd.services.prometheus-mysqld-exporter.serviceConfig = {
+    MemoryLow = "64M";
+    MemoryHigh = "192M";
+    MemoryMax = "256M";
+  };
 }

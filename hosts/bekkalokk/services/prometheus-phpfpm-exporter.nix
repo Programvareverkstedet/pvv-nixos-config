@@ -25,6 +25,9 @@ in
   systemd.services.prometheus-php-fpm-exporter.serviceConfig = {
     Slice = "system-monitoring.slice";
     ManagedOOMPreference = "avoid";
+    MemoryLow = "64M";
+    MemoryHigh = "192M";
+    MemoryMax = "256M";
     SupplementaryGroups = [ config.services.nginx.group ];
     RestrictAddressFamilies = lib.mkForce [
       "AF_INET"

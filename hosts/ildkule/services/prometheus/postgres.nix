@@ -24,4 +24,10 @@ in {
       environmentFile = config.sops.secrets."keys/postgres/postgres_exporter_env".path;
     };
   };
+
+  systemd.services.prometheus-postgres-exporter.serviceConfig = {
+    MemoryLow = "64M";
+    MemoryHigh = "192M";
+    MemoryMax = "384M";
+  };
 }

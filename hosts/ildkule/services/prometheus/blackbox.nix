@@ -179,6 +179,12 @@ in
     };
   };
 
+  systemd.services.prometheus-blackbox-exporter.serviceConfig = {
+    MemoryLow = "64M";
+    MemoryHigh = "192M";
+    MemoryMax = "256M";
+  };
+
   services.prometheus.scrapeConfigs = let
     scrapeCfgs = lib.mapAttrsToList (module: job: {
       job_name = "blackbox-${module}";
