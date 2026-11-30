@@ -42,8 +42,6 @@ in rec {
     };
     ildkule = {
       ipv4 = "129.241.100.145";
-      ipv4_internal = "192.168.1.17";
-      ipv4_internal_gw = "192.168.1.1";
       ipv6 = "2001:700:305:8a0f:f816:3eff:fef5:e400";
     };
     bicep = {
@@ -87,8 +85,6 @@ in rec {
     };
     gluttony = {
       ipv4 = "129.241.100.37";
-      ipv4_internal = "192.168.1.219";
-      ipv4_internal_gw = "192.168.1.1";
       ipv6 = "2001:700:305:8a0f:f816:3eff:fe9b:7a46";
     };
     wenche = {
@@ -129,5 +125,12 @@ in rec {
 
     networkConfig.IPv6AcceptRA = "no";
     DHCP = "no";
+  };
+
+  openstackNetworkConfig = {
+    inherit (defaultNetworkConfig) dns domains;
+    DHCP = "ipv4";
+    networkConfig.IPv6AcceptRA = true;
+    ipv6AcceptRAConfig.UseAutonomousPrefix = false;
   };
 }

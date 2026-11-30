@@ -25,36 +25,10 @@
   boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.tmp.cleanOnBoot = true;
 
-  # Openstack Neutron and systemd-networkd are not best friends, use something else:
-  systemd.network.enable = lib.mkForce false;
-  networking = let
-    hostConf = values.hosts.ildkule;
-  in {
-    tempAddresses = "disabled";
-    useDHCP = lib.mkForce true;
-
-    search = values.defaultNetworkConfig.domains;
-    nameservers = values.defaultNetworkConfig.dns;
-    defaultGateway.address = hostConf.ipv4_internal_gw;
-
-    interfaces."ens3" = {
-      ipv4.addresses = [
-        {
-          address = hostConf.ipv4;
-          prefixLength = 32;
-        }
-        {
-          address = hostConf.ipv4_internal;
-          prefixLength = 24;
-        }
-      ];
-      ipv6.addresses = [
-        {
-          address = hostConf.ipv6;
-          prefixLength = 64;
-        }
-      ];
-    };
+  networking.tempAddresses = "disabled";
+  systemd.network.networks."30-ens3" = values.openstackNetworkConfig // {
+    matchConfig.Name = "ens3";
+    address = with values.hosts.ildkule; [ (ipv4 + "/32") (ipv6 + "/64") ];
   };
 
   services.qemuGuest.enable = true;

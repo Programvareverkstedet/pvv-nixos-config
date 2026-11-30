@@ -1,6 +1,5 @@
 {
   fp,
-  lib,
   values,
   ...
 }:
@@ -11,7 +10,6 @@
     (fp /base)
   ];
 
-  systemd.network.enable = lib.mkForce false;
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
   boot.loader = {
@@ -21,37 +19,14 @@
   };
   boot.tmp.cleanOnBoot = true;
 
-  networking =
-    let
-      hostConf = values.hosts.gluttony;
-    in
-    {
-      tempAddresses = "disabled";
-      useDHCP = false;
-
-      search = values.defaultNetworkConfig.domains;
-      nameservers = values.defaultNetworkConfig.dns;
-      defaultGateway.address = hostConf.ipv4_internal_gw;
-
-      interfaces."ens3" = {
-        ipv4.addresses = [
-          {
-            address = hostConf.ipv4;
-            prefixLength = 32;
-          }
-          {
-            address = hostConf.ipv4_internal;
-            prefixLength = 24;
-          }
-        ];
-        ipv6.addresses = [
-          {
-            address = hostConf.ipv6;
-            prefixLength = 64;
-          }
-        ];
-      };
-    };
+  networking.tempAddresses = "disabled";
+  systemd.network.networks."30-ens3" = values.openstackNetworkConfig // {
+    matchConfig.Name = "ens3";
+    address = with values.hosts.gluttony; [
+      (ipv4 + "/32")
+      (ipv6 + "/64")
+    ];
+  };
 
   services.qemuGuest.enable = true;
 
