@@ -50,6 +50,7 @@ in
 
   systemd.services.matrix-hookshot = {
     serviceConfig = {
+      Slice = "system-matrix.slice";
       DynamicUser = true;
       SupplementaryGroups = [
         config.users.groups.keys-matrix-registrations.name

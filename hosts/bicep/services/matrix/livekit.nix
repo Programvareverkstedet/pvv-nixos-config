@@ -60,7 +60,12 @@ in
     keyFile = config.sops.templates."matrix-lk-jwt-keyfile".path;
   };
 
+  systemd.services.livekit = lib.mkIf cfg.enable {
+    serviceConfig.Slice = "system-matrix.slice";
+  };
+
   systemd.services.lk-jwt-service = lib.mkIf cfg.enable {
+    serviceConfig.Slice = "system-matrix.slice";
     after = [ "sops-install-secrets.service" ];
     requires = [ "sops-install-secrets.service" ];
 

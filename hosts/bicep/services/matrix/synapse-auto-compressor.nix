@@ -17,6 +17,7 @@ in
     inherit (cfg) startAt;
     serviceConfig = {
       Type = "oneshot";
+      Slice = "system-matrix.slice";
       DynamicUser = true;
       User = "matrix-synapse";
       PrivateTmp = true;

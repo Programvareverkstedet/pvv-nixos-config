@@ -57,6 +57,7 @@ in
   };
 
   systemd.services."matrix-ooye-pre-start" = {
+    serviceConfig.Slice = "system-matrix.slice";
     after = [ "sops-install-secrets.service" ];
     requires = [ "sops-install-secrets.service" ];
   };
@@ -66,6 +67,7 @@ in
     requires = [ "sops-install-secrets.service" ];
 
     serviceConfig = {
+      Slice = "system-matrix.slice";
       RuntimeDirectory = [ "matrix-ooye/root-mnt" ];
       RootDirectory = "/run/matrix-ooye/root-mnt";
       BindReadOnlyPaths = [

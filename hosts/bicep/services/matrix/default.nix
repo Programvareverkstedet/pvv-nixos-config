@@ -13,4 +13,6 @@
     ./out-of-your-element.nix
     ./hookshot
   ];
+
+  systemd.slices.system-matrix.description = "Matrix services";
 }

@@ -105,6 +105,7 @@ in
     after = [ "sops-install-secrets.service" ];
 
     serviceConfig = {
+      Slice = "system-matrix.slice";
       DynamicUser = true;
       RuntimeDirectory = [ "mjolnir/root-mnt" ];
       RootDirectory = "/run/mjolnir/root-mnt";
