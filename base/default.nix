@@ -108,6 +108,18 @@
     sliceConfig.ManagedOOMPreference = "avoid";
   };
 
+  systemd.slices."system-maintenance" = {
+    description = "Scheduled maintenance jobs";
+    sliceConfig = {
+      CPUWeight = lib.mkDefault 20;
+    };
+  };
+
+  systemd.services.systemd-tmpfiles-clean.serviceConfig.Slice = "system-maintenance.slice";
+  systemd.services.fstrim = lib.mkIf config.services.fstrim.enable {
+    serviceConfig.Slice = "system-maintenance.slice";
+  };
+
   systemd.oomd = {
     enableSystemSlice = lib.mkDefault true;
     enableUserSlices = lib.mkDefault true;

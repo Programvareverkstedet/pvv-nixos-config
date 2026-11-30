@@ -27,7 +27,10 @@ in
     ]);
   };
 
-  systemd.services.nixos-upgrade.environment.NIX_REMOTE = "daemon";
+  systemd.services.nixos-upgrade = {
+    environment.NIX_REMOTE = "daemon";
+    serviceConfig.Slice = "system-maintenance.slice";
+  };
 
   # workaround for https://github.com/NixOS/nix/issues/6895
   # via https://git.lix.systems/lix-project/lix/issues/400

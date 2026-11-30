@@ -66,10 +66,13 @@
         "-delete"
       ])
     ];
+    Slice = "system-maintenance.slice";
     Nice = 19;
     CPUSchedulingPolicy = "idle";
     IOSchedulingClass = "idle";
   };
+
+  systemd.services.nix-optimise.serviceConfig.Slice = "system-maintenance.slice";
 
   systemd.tmpfiles.settings."10-nix-stale-builds" = {
     "/nix/var/nix/builds".e.age = "2d";
