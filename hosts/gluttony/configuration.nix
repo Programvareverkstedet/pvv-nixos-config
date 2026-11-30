@@ -30,6 +30,9 @@
 
   services.qemuGuest.enable = true;
 
+  # rwhod can't reach anyone in OpenStack
+  services.roowho2.settings.rwhod.enable = false;
+
   # Don't change (even during upgrades) unless you know what you are doing.
   # See https://search.nixos.org/options?show=system.stateVersion
   system.stateVersion = "25.11";
