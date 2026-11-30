@@ -24,7 +24,6 @@ let
 
   ipv4OnlyIcmpHosts = [
     # No AAAA record
-    "balduzius"
     "dvask"
     "knutsen"
     "ludvigsen"
@@ -32,7 +31,6 @@ let
     # Broken IPv6 for unknown reasons
     "ambidextrous"
     "buskerud"
-    "kana"
   ];
 
   mkHostUnreachableAlert = version: mkPromAlert {
