@@ -173,6 +173,12 @@ in
 
   systemd.slices.system-userweb = {
     description = "PVV HTTPD UserWeb";
+    sliceConfig = {
+      MemoryHigh = "80%";
+      MemoryMax = "90%";
+      TasksMax = 8192;
+      CPUWeight = 50;
+    };
   };
 
   systemd.services.httpd = {
