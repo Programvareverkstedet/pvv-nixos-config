@@ -41,7 +41,6 @@
     ./services/prometheus-systemd-exporter.nix
     ./services/roowho2.nix
     ./services/rsyslogd.nix
-    ./services/scrutiny-collector.nix
     ./services/smartd.nix
     ./services/systemd-resolved.nix
     ./services/thermald.nix

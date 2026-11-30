@@ -175,12 +175,6 @@ in
         (mkWebsite "Roundcube" "https://webmail.pvv.ntnu.no/roundcube" // {
           alerts = [{ type = "matrix"; }];
         })
-        (mkWebsite "Scrutiny" "https://scrutiny.pvv.ntnu.no/api/health" // {
-          conditions = [
-            "[STATUS] == 200"
-            "[BODY].success == true"
-          ];
-        })
         (mkWebsite "Snappymail" "http://snappymail.pvv.ntnu.no")
         (mkWebsite "Userweb - Temmie" "https://temmie.pvv.ntnu.no/~oysteikt")
         # (mkWebsite "Userweb - Tom" "https://www.pvv.ntnu.no/~oysteikt")

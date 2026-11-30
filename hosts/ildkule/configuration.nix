@@ -18,7 +18,6 @@
     ./services/tuwunel.nix
     ./services/nginx
     ./services/prometheus
-    ./services/scrutiny.nix
   ];
 
   boot.loader.grub.enable = true;
