@@ -28,7 +28,6 @@
     ./services/dbus.nix
     ./services/fluentbit.nix
     ./services/fwupd.nix
-    ./services/irqbalance.nix
     ./services/journald-upload.nix
     ./services/logrotate.nix
     ./services/nginx
