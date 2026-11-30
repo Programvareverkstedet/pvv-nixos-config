@@ -54,17 +54,22 @@
     ];
   };
 
-  systemd.services.nix-gc.serviceConfig.ExecStartPre = [
-    (lib.concatStringsSep " " [
-      "${lib.getExe' pkgs.findutils "find"}"
-      "/nix/var/nix/gcroots/auto"
-      "-maxdepth 1"
-      "-type l"
-      "( -lname */result -o -lname */result-* )"
-      "-printf 'Removing symlink %%l\\n'"
-      "-delete"
-    ])
-  ];
+  systemd.services.nix-gc.serviceConfig = {
+    ExecStartPre = [
+      (lib.concatStringsSep " " [
+        "${lib.getExe' pkgs.findutils "find"}"
+        "/nix/var/nix/gcroots/auto"
+        "-maxdepth 1"
+        "-type l"
+        "( -lname */result -o -lname */result-* )"
+        "-printf 'Removing symlink %%l\\n'"
+        "-delete"
+      ])
+    ];
+    Nice = 19;
+    CPUSchedulingPolicy = "idle";
+    IOSchedulingClass = "idle";
+  };
 
   systemd.tmpfiles.settings."10-nix-stale-builds" = {
     "/nix/var/nix/builds".e.age = "2d";
