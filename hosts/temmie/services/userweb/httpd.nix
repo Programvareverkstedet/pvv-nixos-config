@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, values, ... }:
 let
   cfg = config.services.httpd;
   mcfg = config.services.pvv-userweb;
@@ -62,7 +62,7 @@ in
         UseCanonicalName Off
 
         RemoteIPHeader X-Forwarded-For
-        RemoteIPInternalProxy 127.0.0.1
+        RemoteIPInternalProxy 127.0.0.1 ${values.hosts.bekkalokk.ipv4} ${values.hosts.bekkalokk.ipv6}
         SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on
 
         <Directory "${pkgs.emptyDirectory}">
