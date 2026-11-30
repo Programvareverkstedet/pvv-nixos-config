@@ -32,6 +32,7 @@
     ./services/journald-upload.nix
     ./services/logrotate.nix
     ./services/nginx
+    ./services/nscd.nix
     ./services/nullmailer.nix
     ./services/openssh.nix
     ./services/polkit.nix
