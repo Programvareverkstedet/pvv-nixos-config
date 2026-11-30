@@ -2,6 +2,7 @@
   imports = [
     ./audit.nix
     ./denied-paths.nix
+    ./egress-firewall.nix
     ./fluentbit.nix
     ./httpd.nix
     ./log-processor.nix
