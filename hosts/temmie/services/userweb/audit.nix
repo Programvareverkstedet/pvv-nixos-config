@@ -20,6 +20,7 @@ in
     [
       "/tmp"
       "/var/tmp"
+      "/dev/shm"
     ]
   ++ map
     # catch wwwrun trying to touch a bunch of no-no files.

@@ -87,7 +87,7 @@ in
         };
         subject = "{{ $labels.audit_path }} on {{ $labels.host }}";
         summary = ''
-          wwwrun ran {{ $labels.audit_path }} ({{ $labels.audit_exe }}) from /tmp or /var/tmp
+          wwwrun ran {{ $labels.audit_path }} ({{ $labels.audit_exe }}) from /tmp, /var/tmp or /dev/shm
 
           parent {{ $labels.audit_parent }}.
         '';
