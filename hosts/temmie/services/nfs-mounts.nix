@@ -1,7 +1,16 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, values, ... }:
 let
   # See microbel:/etc/exports
   letters = [ "a" "b" "c" "d" "h" "i" "j" "k" "l" "m" "z" ];
+
+  fileserverAndLocal = {
+    IPAddressAllow = [
+      "localhost"
+      values.hosts.microbel.ipv4
+      values.hosts.microbel.ipv6
+    ];
+    IPAddressDeny = "any";
+  };
 in
 {
   boot.supportedFilesystems.nfs = true;
@@ -23,6 +32,11 @@ in
     allowedTCPPorts = [ rpcbind cfg.statd.port cfg.lockd.port ];
     allowedUDPPorts = [ rpcbind cfg.statd.port cfg.lockd.udp-port ];
   };
+
+  systemd.sockets.rpcbind.socketConfig = fileserverAndLocal;
+  systemd.services.rpcbind.serviceConfig = fileserverAndLocal;
+  systemd.services.rpc-statd.serviceConfig = fileserverAndLocal;
+  systemd.services.rpc-statd-notify.serviceConfig = fileserverAndLocal;
 
   systemd.targets."pvv-homedirs" = {
     description = "PVV Homedir Partitions";
@@ -74,6 +88,8 @@ in
       # "ro"
       "rw"
     ];
+
+    mountConfig = fileserverAndLocal;
   }) letters;
 
   systemd.services."pvv-homedir-create-uidmapped-bindmounts@" = {
@@ -82,7 +98,7 @@ in
 
     serviceConfig = {
       Type = "oneshot";
-    };
+    } // fileserverAndLocal;
 
     path = with pkgs; [
       coreutils
