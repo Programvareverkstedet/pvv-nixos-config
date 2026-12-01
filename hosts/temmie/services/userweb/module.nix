@@ -59,6 +59,8 @@ in
       default = {
         display_errors = "Off";
         display_startup_errors = "Off";
+        log_errors = "On";
+        error_reporting = "E_ALL & ~E_DEPRECATED";
         post_max_size = "40M";
         upload_max_filesize = "40M";
       };
