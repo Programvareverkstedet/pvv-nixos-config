@@ -8,22 +8,23 @@
 
 php.buildComposerProject rec {
   pname = "simplesamlphp";
-  version = "2.5.4";
+  version = "2.5.5";
 
   src = fetchFromGitHub {
     owner = "simplesamlphp";
     repo = "simplesamlphp";
     tag = "v${version}";
-    hash = "sha256-99zWcwamT7xJardb+mXSZ9JS57O/wy9P03cx0AKVFT8=";
+    hash = "sha256-payGDDMKhwIjHaWuBjmLmsiVP11UyhvaEH5Hspn3gIw=";
   };
 
   patches = [
-    ./0001-composer.lock-bump-saml2-legacy-to-avoid-bug.patch
+    # Regenerate with ./update.sh
+    ./composer-add-oidc-module.patch
   ];
 
   composerStrictValidation = false;
 
-  vendorHash = "sha256-4Dx056pjuFkFBX7PbU5/EkhIaoVTJXHiZlIo2IG40GI=";
+  vendorHash = "sha256-OokovCKZ7T5wKj5VdJZN32bjsLG2XYjQijmzNfN7n/U=";
 
   # TODO: metadata could be fetched automagically with these:
   #   - https://simplesamlphp.org/docs/contrib_modules/metarefresh/simplesamlphp-automated_metadata.html
@@ -59,6 +60,12 @@ php.buildComposerProject rec {
   ];
 
   postInstall = ''
-    ln -sr $out/share/php/simplesamlphp/vendor/simplesamlphp/simplesamlphp-assets-base $out/share/php/simplesamlphp/public/assets/base
+    pushd $out/share/php/simplesamlphp
+    ln -sr vendor/simplesamlphp/simplesamlphp-assets-base public/assets/base
+    mv vendor/simplesamlphp/simplesamlphp-module-oidc modules/oidc
+    ln -sr modules/oidc vendor/simplesamlphp/simplesamlphp-module-oidc
+    popd
   '';
+
+  passthru.updateScript = ./update.sh;
 }
