@@ -54,28 +54,15 @@
       xdg-utils
     ];
 
-    php.extensions = { all, ... }: with all; [
+    php.extensions = { enabled, all }: enabled ++ (with all; [
       bz2
-      curl
       decimal
-      gd
       imagick
-      mysqli
-      mysqlnd
-      pgsql
-      posix
-      protobuf sqlite3
+      protobuf
       uuid
-      xml
       xsl
-      zlib
       zstd
-
-      pdo
-      pdo_mysql
-      pdo_pgsql
-      pdo_sqlite
-    ];
+    ]);
 
     perl.packages = perlPkgs: with perlPkgs; [
       pkgs.exiftool
