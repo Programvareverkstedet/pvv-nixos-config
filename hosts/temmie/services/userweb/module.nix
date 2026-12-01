@@ -91,6 +91,13 @@ in
         #       for that.
         postBuild = prev.postBuild + ''
           cp -r '${pkgs.perl}/nix-support' "$out"/nix-support
+
+          for prg in perl perl${pkgs.perl.version}; do
+            rm "$out/bin/$prg"
+            makeWrapper '${pkgs.perl}'/bin/"$prg" "$out/bin/$prg" \
+              --suffix PERL5LIB ':' "$out/${pkgs.perl.libPrefix}" \
+              --add-flags "-I$out/${pkgs.perl.libPrefix}"
+          done
         '';
       });
     };
