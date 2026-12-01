@@ -267,7 +267,10 @@ in
         "${pkgs.writeText "userweb-httpd-nsswitch.conf" ''
           passwd:    files
           group:     files
-          shadow:    files
+          # There is nothing interesting here anyway. Setting it to `none`
+          # ensures that the auditd tripwire only triggers for non-glibc
+          # reads, which is much more likely to be some attack.
+          shadow:    none
 
           hosts:     resolve [!UNAVAIL=return] files dns
           networks:  files
