@@ -26,7 +26,7 @@ in
     systemd.services.uptimed = lib.mkIf cfg.enable {
       serviceConfig = let
         uptimed = pkgs.uptimed.overrideAttrs (prev: {
-          postPatch = ''
+          postPatch = (prev.postPatch or "") + ''
              substituteInPlace Makefile.am \
                --replace-fail '$(sysconfdir)/uptimed.conf' '/var/lib/uptimed/uptimed.conf'
              substituteInPlace src/Makefile.am \
