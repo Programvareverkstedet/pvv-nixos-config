@@ -59,10 +59,16 @@ in
       default = {
         display_errors = "Off";
         display_startup_errors = "Off";
-        log_errors = "On";
         error_reporting = "E_ALL & ~E_DEPRECATED";
+        log_errors = "On";
+        max_input_time = "60";
+        output_buffering = "4096";
         post_max_size = "40M";
+        request_order = "\"GP\"";
+        short_open_tag = "Off";
         upload_max_filesize = "40M";
+        "zend.assertions" = "-1";
+        "zend.exception_ignore_args" = "On";
       };
       apply = attrs: lib.concatStringsSep "\n" (lib.mapAttrsToList (k: v: "${k} = ${v}") attrs);
     };
