@@ -43,10 +43,6 @@ in
         aria_pagecache_buffer_size = "${toString ariaPagecacheMB}M";
         "large-pages" = 1;
 
-        # This was needed in order to be able to use all of the old users
-        # during migration from knakelibrak to bicep in Sep. 2023
-        secure_auth = 0;
-
         secure_file_priv = "/var/lib/mysql-files";
         local_infile = 0;
 
