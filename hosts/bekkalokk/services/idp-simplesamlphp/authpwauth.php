@@ -14,6 +14,8 @@ class PwAuth extends \SimpleSAML\Module\core\Auth\UserPassBase
 {
     protected $pwauth_bin_path;
     protected $mail_domain;
+    protected $passwd_file;
+    protected $group_file;
 
     public function __construct(array $info, array &$config) {
             assert('is_array($info)');
@@ -26,6 +28,8 @@ class PwAuth extends \SimpleSAML\Module\core\Auth\UserPassBase
             if (array_key_exists('mail_domain', $config)) {
                     $this->mail_domain = '@' . ltrim($config['mail_domain'], '@');
             }
+            $this->passwd_file = $config['passwd_file'];
+            $this->group_file = $config['group_file'];
     }
 
     public function login(string $username, string $password): array {
@@ -104,23 +108,33 @@ class PwAuth extends \SimpleSAML\Module\core\Auth\UserPassBase
 
 
             $uid = $username;
-	    # TODO: Reinstate this code once passwd is working...
-	    /*
-            $cn = trim(shell_exec('getent passwd '.escapeshellarg($uid).' | cut -d: -f5 | cut -d, -f1'));
 
-            $groups = preg_split('_\\s_', shell_exec('groups '.escapeshellarg($uid)));
-            array_shift($groups);
-            array_shift($groups);
-            array_pop($groups);
-
-            $info = posix_getpwnam($uid);
-            $group = $info['gid'];
-            if (!in_array($group, $groups)) {
-                    $groups[] = $group;
+            $cn = $uid;
+            $gid = null;
+            if (file_exists($this->passwd_file)) {
+                    foreach (file($this->passwd_file, FILE_IGNORE_NEW_LINES) as $line) {
+                            $fields = explode(':', $line);
+                            if ($fields[0] === $uid) {
+                                    $gid = $fields[3];
+                                    $fullname = explode(',', $fields[4])[0];
+                                    if ($fullname !== '') {
+                                            $cn = $fullname;
+                                    }
+                                    break;
+                            }
+                    }
             }
-	    */
-	    $cn = "Unknown McUnknown";
-	    $groups = array();
+
+            $groups = array();
+            if (file_exists($this->group_file)) {
+                    foreach (file($this->group_file, FILE_IGNORE_NEW_LINES) as $line) {
+                            $fields = explode(':', $line);
+                            $members = explode(',', $fields[3]);
+                            if ($fields[2] === $gid || in_array($uid, $members, true)) {
+                                    $groups[] = $fields[0];
+                            }
+                    }
+            }
 
             $result = array(
                     'uid' => array($uid),
