@@ -158,12 +158,17 @@ fn process_line(
         let result: Result<(), String> = (|| {
             let dir = user.dir.join("nobackup/weblogs");
 
-            if !dir.is_dir() {
-                return Err(format!(
-                    "logs directory {} does not exist for user {}",
-                    dir.display(),
-                    user.name
-                ));
+            match std::fs::metadata(&dir) {
+                Ok(metadata) if metadata.is_dir() => {}
+                Ok(_) => return Ok(()),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+                Err(error) => {
+                    return Err(format!(
+                        "failed to stat logs directory {} for user {}: {error}",
+                        dir.display(),
+                        user.name
+                    ));
+                }
             }
 
             let now = OffsetDateTime::now_local()
