@@ -1,4 +1,4 @@
-{ config, lib, pkgs, values, ... }:
+{ config, lib, pkgs, ... }:
 let
   mcfg = config.services.pvv-userweb;
 in
@@ -7,6 +7,11 @@ in
     "httpd-log-processor@access.socket"
     "httpd-log-processor@error.socket"
   ];
+
+  services.logrotate.settings.httpd.postrotate = lib.mkForce ''
+    systemctl reload httpd.service >/dev/null 2>/dev/null ||:
+    systemctl restart httpd-log-processor@error.service httpd-log-processor@access.service >/dev/null 2>/dev/null ||:
+  '';
 
   systemd.sockets."httpd-log-processor@" = lib.mkIf config.services.httpd.enable {
     requiredBy = [ "userweb.target" ];
