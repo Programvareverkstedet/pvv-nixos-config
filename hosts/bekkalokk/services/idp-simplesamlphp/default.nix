@@ -20,6 +20,27 @@ let
     extra_files = {
       "modules/authpwauth/src/Auth/Source/PwAuth.php" = ./authpwauth.php;
       "modules/themepvv" = inputs.ssp-theme;
+
+      "config/module_oidc.php" = (pkgs.formats.php { }).generate "module_oidc.php" {
+        "issuer" = "https://idp.pvv.ntnu.no";
+        "auth" = "pwauth";
+        "useridattr" = "uid";
+
+        "authCodeDuration" = "PT10M";
+        "accessTokenDuration" = "PT1H";
+        "refreshTokenDuration" = "P1M";
+
+        "privatekey" = config.sops.secrets."idp/oidc_privatekey".path;
+        "certificate" = config.sops.secrets."idp/oidc_certificate".path;
+
+        "translate"."groups" = [ "group" ];
+        "scopes"."groups" = {
+          "description" = "PVV groups";
+          "claim_name_prefix" = "";
+          "are_multiple_claim_values_allowed" = true;
+          "claims" = [ "groups" ];
+        };
+      };
     };
   };
 
@@ -123,6 +144,9 @@ let
       "admin" = true;
       "authpwauth" = true;
       "themepvv" = true;
+      # NOTE: this requires you to do a database migration on first setup,
+      #       see https://simplesamlphp.org/docs/contrib_modules/oidc/2-oidc-installation.html
+      "oidc" = true;
     };
 
     "session.state.timeout" = 10 * 60;
@@ -176,6 +200,14 @@ in
         group = "idp";
       };
       "idp/cookie_salt" = {
+        owner = "idp";
+        group = "idp";
+      };
+      "idp/oidc_privatekey" = {
+        owner = "idp";
+        group = "idp";
+      };
+      "idp/oidc_certificate" = {
         owner = "idp";
         group = "idp";
       };
@@ -268,6 +300,9 @@ in
             }
           '';
         };
+        "= /.well-known/openid-configuration".extraConfig = ''
+          rewrite ^ /module.php/oidc/.well-known/openid-configuration last;
+        '';
         "^~ /simplesaml/".extraConfig = ''
           rewrite ^/simplesaml/(.*)$ /$1 redirect;
           return 404;
