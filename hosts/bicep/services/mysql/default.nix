@@ -47,6 +47,9 @@ in
         # during migration from knakelibrak to bicep in Sep. 2023
         secure_auth = 0;
 
+        secure_file_priv = "/var/lib/mysql-files";
+        local_infile = 0;
+
         slow-query-log = 1;
         slow-query-log-file = "/var/log/mysql/mysql-slow.log";
 
@@ -76,6 +79,14 @@ in
   );
 
   networking.firewall.allowedTCPPorts = lib.mkIf cfg.enable [ 3306 ];
+
+  systemd.tmpfiles.settings."10-mysql-files" = lib.mkIf cfg.enable {
+    ${cfg.settings.mysqld.secure_file_priv}.d = {
+      user = cfg.user;
+      group = cfg.group;
+      mode = "0750";
+    };
+  };
 
   systemd.services.mysql = lib.mkIf cfg.enable {
     after = [ "sops-install-secrets.service" ];
