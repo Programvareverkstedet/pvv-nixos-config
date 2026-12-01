@@ -1,7 +1,7 @@
 { config, values, ... }:
 let
   uid = toString config.users.users.wwwrun.uid;
-  inherit (values.hosts) microbel ildkule gluttony;
+  inherit (values.hosts) bekkalokk microbel ildkule gluttony;
   inherit (values.services) mysql postgres;
 in
 {
@@ -27,6 +27,7 @@ in
 
       chain wwwrun {
         ct state established,related accept
+        icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept
 
         ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
         ip daddr 127.0.0.0/8 jump deny
@@ -36,6 +37,8 @@ in
         ip6 daddr ${mysql.ipv6} tcp dport 3306 accept
         ip daddr ${postgres.ipv4} tcp dport 5432 accept
         ip6 daddr ${postgres.ipv6} tcp dport 5432 accept
+        ip daddr ${bekkalokk.ipv4} tcp dport { 80, 443 } accept
+        ip6 daddr ${bekkalokk.ipv6} tcp dport { 80, 443 } accept
         ip daddr ${microbel.ipv4} tcp dport { 465, 587 } jump allow-mail
         ip6 daddr ${microbel.ipv6} tcp dport { 465, 587 } jump allow-mail
 
