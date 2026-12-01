@@ -283,6 +283,9 @@ in
         "/var/lib/httpd-passwd-sync/passwd:/etc/passwd"
         "/var/lib/httpd-passwd-sync/group:/etc/group"
 
+        # For CGI binaries compiled on FHS distros
+        "${pkgs.stdenv.cc.bintools.dynamicLinker}:/lib64/ld-linux-x86-64.so.2"
+
         "${mcfg.fhsEnv}/bin:/bin"
         "${mcfg.fhsEnv}/sbin:/sbin"
         "${mcfg.fhsEnv}/lib:/lib"
