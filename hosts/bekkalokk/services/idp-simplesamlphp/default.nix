@@ -1,4 +1,4 @@
-{ config, pkgs, lib, inputs, ... }:
+{ config, pkgs, lib, inputs, values, ... }:
 let
   pwAuthScript = pkgs.writeShellApplication {
     name = "pwauth";
@@ -103,6 +103,8 @@ let
           'authpwauth:PwAuth',
           'pwauth_bin_path' => '${lib.getExe pwAuthScript}',
           'mail_domain' => '@pvv.ntnu.no',
+          'passwd_file' => '/var/lib/idp/passwd-sync/passwd',
+          'group_file' => '/var/lib/idp/passwd-sync/group',
         ),
       );
     ?>
@@ -211,6 +213,8 @@ in
         owner = "idp";
         group = "idp";
       };
+      "idp/passwd-sync-ssh-key" = { };
+      "idp/ssh-known-hosts" = { };
     };
 
     users.groups."idp" = { };
@@ -270,6 +274,69 @@ in
       requires = [ "sops-install-secrets.service" ];
       wants = [ "memcached.service" ];
     };
+
+    systemd.services."idp-passwd-sync" = {
+      description = "Fetch PVV passwd for idp";
+      after = [ "network-online.target" "sops-install-secrets.service" ];
+      wants = [ "network-online.target" ];
+      requires = [ "sops-install-secrets.service" ];
+      startAt = "daily";
+      serviceConfig = {
+        Type = "oneshot";
+        User = "idp";
+        Group = "idp";
+        StateDirectory = "idp/passwd-sync";
+        LoadCredential = [
+          "sshkey:${config.sops.secrets."idp/passwd-sync-ssh-key".path}"
+          "ssh-known-hosts:${config.sops.secrets."idp/ssh-known-hosts".path}"
+        ];
+        ExecStart = let
+          rsyncArgs = lib.cli.toCommandLineShellGNU { } {
+            times = true;
+            rsh = "${lib.getExe' pkgs.openssh "ssh"} -o BatchMode=yes -o UserKnownHostsFile=%d/ssh-known-hosts -i %d/sshkey";
+          };
+        in "${lib.getExe pkgs.rsync} ${rsyncArgs} pvv@smtp.pvv.ntnu.no::idp-passwd-sync/passwd ::idp-passwd-sync/group %S/idp/passwd-sync/";
+
+        CapabilityBoundingSet = [ "" ];
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        NoNewPrivileges = true;
+        PrivateDevices = true;
+        PrivateTmp = true;
+        ProcSubset = "pid";
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHome = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectProc = "invisible";
+        ProtectSystem = "strict";
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
+        SystemCallFilter = [
+          "@system-service"
+          "~@resources"
+        ];
+        UMask = "0022";
+
+        IPAddressAllow = [
+          "localhost"
+          values.hosts.microbel.ipv4
+          values.hosts.microbel.ipv6
+        ];
+        IPAddressDeny = "any";
+      };
+    };
+    systemd.timers."idp-passwd-sync".timerConfig.Persistent = true;
 
     services.nginx.rateLimitZones.idp_session = {
       key = "$cookie_SimpleSAMLSessionID";
