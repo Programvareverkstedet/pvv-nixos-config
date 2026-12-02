@@ -8,8 +8,10 @@ let
     inherit severity;
     uid = "certificates-expiring-${toString days}";
     title = "TLS certificate expires in < ${toString days} days";
+    # NOTE: using the last seen value from the previous 7d ensures that
+    #       the issue doesn't temporarily resolve on network outages etc.
     expr = ''
-      (probe_ssl_last_chain_expiry_timestamp_seconds{${certificateJob}} - time()) / 86400
+      (last_over_time(probe_ssl_last_chain_expiry_timestamp_seconds{${certificateJob}}[7d]) - time()) / 86400
     '';
     threshold = { type = "lt"; params = [ days ]; };
     for = "0s";
