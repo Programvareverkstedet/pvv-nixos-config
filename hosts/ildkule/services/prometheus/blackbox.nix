@@ -117,31 +117,44 @@ let
     )
   ];
 
+  mkIcmpModule = protocol: {
+    prober = "icmp";
+    timeout = "5s";
+    icmp = {
+      preferred_ip_protocol = protocol;
+      ip_protocol_fallback = false;
+    };
+  };
+
   scrapingJobs = {
     icmp4 = {
       interval = "30s";
-      module = {
-        prober = "icmp";
-        timeout = "5s";
-        icmp = {
-          preferred_ip_protocol = "ip4";
-          ip_protocol_fallback = false;
-        };
-      };
+      module = mkIcmpModule "ip4";
       targets = mkIcmpTargets icmpHosts;
     };
 
     icmp6 = {
       interval = "30s";
-      module = {
-        prober = "icmp";
-        timeout = "5s";
-        icmp = {
-          preferred_ip_protocol = "ip6";
-          ip_protocol_fallback = false;
-        };
-      };
+      module = mkIcmpModule "ip6";
       targets = mkIcmpTargets icmpHosts;
+    };
+
+    ntnu-gateway-icmp4 = {
+      interval = "30s";
+      module = mkIcmpModule "ip4";
+      targets = [{
+        target = "129.241.210.129";
+        labels = { };
+      }];
+    };
+
+    ntnu-gateway-icmp6 = {
+      interval = "30s";
+      module = mkIcmpModule "ip6";
+      targets = [{
+        target = "2001:700:300:1900::1";
+        labels = { };
+      }];
     };
 
     https = {
