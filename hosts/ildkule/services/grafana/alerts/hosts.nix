@@ -263,7 +263,10 @@ in
       (mkPromAlert {
         uid = "host-ntp-unsynced";
         title = "Host clock not synchronized";
-        expr = ''node_timex_sync_status{${nodeJobs}}'';
+        expr = ''
+          node_timex_sync_status{${nodeJobs}}
+            unless on (instance, job) (min_over_time(up{${nodeJobs}}[1h]) == 0)
+        '';
         threshold = { type = "lt"; params = [ 1 ]; };
         for = "15m";
         subject = "{{ $labels.hostname }}";
