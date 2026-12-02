@@ -250,6 +250,22 @@ in
           ];
         })
         (mkService "QoTD" "tcp://bekkalokk.pvv.ntnu.no:17")
+
+        # Pinging omegav.no in the neighbour rack may be useful to see if
+        # el-bygget is the failure point of a network outage.
+        {
+          name = "Omega Verksted - ICMP";
+          group = "Network reference";
+          url = "icmp://omegav.no";
+          conditions = [ "[CONNECTED] == true" ];
+        }
+        {
+          name = "Omega Verksted - HTTPS";
+          group = "Network reference";
+          url = "https://omegav.no";
+          client.insecure = true; # don't care about their cert validity.
+          conditions = [ "[STATUS] == 200" ];
+        }
       ];
     };
   };
