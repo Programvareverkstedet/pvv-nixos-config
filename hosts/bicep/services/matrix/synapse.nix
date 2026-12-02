@@ -181,7 +181,10 @@ in {
     };
   };
 
-  services.redis.servers."".enable = true;
+  services.redis.servers."" = {
+    enable = true;
+    save = [ ];
+  };
 
   services.pvv-matrix-well-known.server."m.server" = "matrix.pvv.ntnu.no:443";
 
