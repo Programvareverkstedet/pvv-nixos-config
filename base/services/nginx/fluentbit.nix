@@ -40,6 +40,7 @@
       has_cookie = "$log_has_cookie";
       connection_requests = "$connection_requests";
       ssl_protocol = "$ssl_protocol";
+      ssl_cipher = "$ssl_cipher";
 
       # Performance and rate limiting
       request_time = "$request_time";
