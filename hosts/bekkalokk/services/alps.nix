@@ -7,8 +7,8 @@ in
     enable = true;
     settings = {
       server.addr = "127.0.0.1:1323";
-      smtp.server = "smtp.pvv.ntnu.no";
-      imap.server = "imap.pvv.ntnu.no";
+      smtp.server = "smtps://smtp.pvv.ntnu.no:465";
+      provider.imap.server = "imaps://imap.pvv.ntnu.no:993";
     };
   };
 
