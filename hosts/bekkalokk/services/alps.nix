@@ -1,10 +1,36 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.services.alps;
 in
 {
   services.alps = {
     enable = true;
+
+    package = pkgs.alps.overrideAttrs (
+      finalAttrs: old: {
+        version = "1.2.1";
+
+        src = pkgs.fetchFromGitHub {
+          owner = "migadu";
+          repo = "alps";
+          tag = "v${finalAttrs.version}";
+          hash = "sha256-wKrbXYX6GYkwd90h6J+I0Anv1fxdAiGhpEDEVhkdllI=";
+        };
+
+        vendorHash = "sha256-TKBO76kTL2m2/FBwnw6u5wCG+uJjXWlkLVXDlCz1gxM=";
+
+        passthru = old.passthru // {
+          frontend = old.passthru.frontend.overrideAttrs (frontendOld: {
+            npmDeps = pkgs.fetchNpmDeps {
+              inherit (frontendOld) src sourceRoot postPatch;
+              name = "${frontendOld.pname}-${frontendOld.version}-npm-deps";
+              hash = "sha256-UybfjBDE0+QKwvLOclGuasSKN9ZOcpmMaCCoGfVw1dw=";
+            };
+          });
+        };
+      }
+    );
+
     settings = let
       imapServer = "imaps://imap.pvv.ntnu.no:993";
     in {
