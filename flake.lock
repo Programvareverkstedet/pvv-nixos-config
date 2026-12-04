@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796194565,
-        "narHash": "sha256-ty8Slk6n7CndefbO4GkRKcJb9kItV+2li7k3opE/bOw=",
+        "lastModified": 1796274758,
+        "narHash": "sha256-gMkKMWOFH5fklh1PRcZZ5CbafFpWXVwC3ALkoOWmQmk=",
         "ref": "main",
-        "rev": "a8f8963ed05f1dadaf5774af8e6e61abaaecb220",
-        "revCount": 471,
+        "rev": "5f9027b72990367cc3343654a3fb493c75e135d4",
+        "revCount": 473,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Projects/dibbler.git"
       },
@@ -293,11 +293,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795884783,
-        "narHash": "sha256-9fMWUEPluo2yE7gOf7c5E2hoVxKqJjP6ZremAwuw9/o=",
+        "lastModified": 1795902577,
+        "narHash": "sha256-oLUpQuNsEL9U5K3/RSzrWqN9En3tUAMcHolvfHn/fCc=",
         "ref": "main",
-        "rev": "9e58e85f8ad396287e7491ae035d9738dd33e299",
-        "revCount": 67,
+        "rev": "f3107f0f9252b7f302ec80bfb6d7328b7fe18903",
+        "revCount": 69,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Projects/nettsiden-ssg.git"
       },
@@ -617,11 +617,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795471345,
-        "narHash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY=",
+        "lastModified": 1796303628,
+        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
         "type": "github"
       },
       "original": {
