@@ -101,9 +101,14 @@
         config.allowUnfreePredicate = pkg:
           builtins.elem (lib.getName pkg)
           [
-            "nvidia-x11"
-            "nvidia-settings"
+            "cuda_cccl"
+            "cuda_cudart"
+            "cuda_nvcc"
+            "cuda_nvrtc"
+            "libcublas"
             "nvidia-kernel-modules"
+            "nvidia-settings"
+            "nvidia-x11"
           ];
       });
 
