@@ -11,15 +11,9 @@ in
   sops = {
     secrets."gitea/runners/token" = {
       key = "gitea/runners/${lupineName}";
-    };
-
-    templates."gitea-runner-envfile" = {
       restartUnits = [
         "gitea-runner-${lupineName}.service"
       ];
-      content = ''
-        TOKEN="${config.sops.placeholder."gitea/runners/token"}"
-      '';
     };
   };
 
@@ -81,7 +75,7 @@ in
         "ubuntu-22.04-slim:docker://git.pvv.ntnu.no/drift/gitea-joggers:ubuntu-22.04"
         "ubuntu-jammy-slim:docker://git.pvv.ntnu.no/drift/gitea-joggers:ubuntu-22.04"
       ];
-      tokenFile = config.sops.templates."gitea-runner-envfile".path;
+      tokenFile = config.sops.secrets."gitea/runners/token".path;
       settings = {
         # Workaround for https://gitea.com/gitea/runner/issues/1211,
         # Remove when https://gitea.com/gitea/runner/pulls/1229 lands
