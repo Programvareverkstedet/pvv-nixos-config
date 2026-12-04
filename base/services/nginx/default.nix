@@ -49,7 +49,6 @@
 
       appendConfig = ''
         # pcre_jit on;
-        worker_processes auto;
         worker_rlimit_nofile 100000;
       '';
       eventsConfig = ''
