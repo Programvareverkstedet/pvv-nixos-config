@@ -5,10 +5,30 @@ in
 {
   services.alps = {
     enable = true;
-    settings = {
-      server.addr = "127.0.0.1:1323";
+    settings = let
+      imapServer = "imaps://imap.pvv.ntnu.no:993";
+    in {
+      server = {
+        addr = "127.0.0.1:1323";
+        trusted_proxies = [
+          "127.0.0.1/32"
+          "::1/128"
+        ];
+      };
+
       smtp.server = "smtps://smtp.pvv.ntnu.no:465";
-      provider.imap.server = "imaps://imap.pvv.ntnu.no:993";
+
+      provider = {
+        type = "multi";
+        imap.server = imapServer;
+        multi = {
+          default_domain = "pvv.ntnu.no";
+          default = {
+            type = "imap";
+            server = imapServer;
+          };
+        };
+      };
     };
   };
 
