@@ -228,16 +228,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1789061132,
-        "narHash": "sha256-gXhoXbWUYpfqD0c48thWvbQziKfxmhaYDHuGCXOg6IU=",
+        "lastModified": 1796308175,
+        "narHash": "sha256-pI+OvkbR8Dpo36SyKbkvNmnUINlEORI9O+0aAig6hH4=",
         "owner": "D4ndellion",
         "repo": "nixos-matrix-modules",
-        "rev": "34eb527d0b1f8ea010904f7e2e920a4a795c65f2",
+        "rev": "ac85be339b613290049f1541fdaff13bc0c468c3",
         "type": "github"
       },
       "original": {
         "owner": "D4ndellion",
-        "ref": "socket-activation-poc",
+        "ref": "master",
         "repo": "nixos-matrix-modules",
         "type": "github"
       }
