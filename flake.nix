@@ -274,6 +274,9 @@
           ];
           modules = [ self.nixosModules.harmonia ];
         };
+        sam = stableNixosConfig "sam" {
+          modules = [ inputs.disko.nixosModules.disko ];
+        };
         vrengern = stableNixosConfig "vrengern" {
           unfreePackages = [
             "nvidia-x11"

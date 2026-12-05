@@ -43,11 +43,12 @@ revert the changes on the next nightly rebuild (tends to happen when everybody i
 | [ildkule][ild]             | Virtual  | Logging and monitoring host, prometheus, grafana, ...     |
 | [kommode][kom]             | Virtual  | Gitea + Gitea pages                                       |
 | [lupine][lup]              | Physical | Gitea CI/CD runners                                       |
+| [sam][sam]                 | Virtual  | Nix-builders, GPU, general purpose compute                |
 |  shark                     | Virtual  | Test host for authentication, absolutely horrendous       |
 | [skrot][skr]               | Physical | Kiosk, snacks and soda                                    |
 | [temmie][tem]              | Virtual  | User websites                                             |
-| [vrengern][vrn]            | Virtual  | Nix-builders, general purpose compute                     |
-| [wenche][wen]              | Virtual  | Nix-builders, general purpose compute                     |
+| [vrengern][vrn]            | Virtual  | Nix-builders, GPU, general purpose compute                |
+| [wenche][wen]              | Virtual  | Nix-builders, GPU, general purpose compute                |
 
 ## Documentation
 
@@ -64,6 +65,7 @@ revert the changes on the next nightly rebuild (tends to happen when everybody i
 [ild]: https://wiki.pvv.ntnu.no/wiki/Maskiner/ildkule
 [kom]: https://wiki.pvv.ntnu.no/wiki/Maskiner/kommode
 [lup]: https://wiki.pvv.ntnu.no/wiki/Maskiner/lupine
+[sam]: https://wiki.pvv.ntnu.no/wiki/Maskiner/Sam
 [skr]: https://wiki.pvv.ntnu.no/wiki/Maskiner/Skrot
 [tem]: https://wiki.pvv.ntnu.no/wiki/Maskiner/temmie
 [vrn]: https://wiki.pvv.ntnu.no/wiki/Maskiner/Vrengern

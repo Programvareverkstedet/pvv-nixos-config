@@ -44,6 +44,10 @@ in rec {
       ipv4 = "129.241.100.145";
       ipv6 = "2001:700:305:8a0f:f816:3eff:fef5:e400";
     };
+    sam = {
+      ipv4 = pvv-ipv4 238;
+      ipv6 = pvv-ipv6 238;
+    };
     vrengern = {
       ipv4 = pvv-ipv4 239;
       ipv6 = pvv-ipv6 239;
