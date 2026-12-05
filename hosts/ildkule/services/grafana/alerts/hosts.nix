@@ -19,6 +19,8 @@ let
   computeHosts = [
     "gluttony"
     "lupine-.+"
+    "sam"
+    "vrengern"
     "wenche"
   ];
 
