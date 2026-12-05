@@ -119,9 +119,15 @@ in
       };
     };
 
-    systemd.services."drumknotty-screen-session".serviceConfig.StateDirectory = [
-      "dibbler"
-      "dibbler/crashdumps"
-    ];
+    systemd.services."drumknotty-screen-session" = {
+      aliases = [
+        "dibbler.service"
+        "worblehat.service"
+      ];
+      serviceConfig.StateDirectory = [
+        "dibbler"
+        "dibbler/crashdumps"
+      ];
+    };
   };
 }
