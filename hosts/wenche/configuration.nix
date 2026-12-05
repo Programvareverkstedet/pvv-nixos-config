@@ -31,6 +31,8 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
+  environment.systemPackages = [ pkgs.nvitop ];
+
   services.qemuGuest.enable = true;
 
   # Wenche does not have enough space do be doing this.

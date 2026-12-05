@@ -30,7 +30,10 @@
   };
   boot.kernelModules = [ "nouveau" ];
   environment.variables.RUSTICL_ENABLE = "nouveau";
-  environment.systemPackages = [ pkgs.clinfo ];
+  environment.systemPackages = [
+    pkgs.clinfo
+    pkgs.nvitop
+  ];
 
   services.qemuGuest.enable = true;
 
