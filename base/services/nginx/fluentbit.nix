@@ -41,6 +41,8 @@
       connection_requests = "$connection_requests";
       ssl_protocol = "$ssl_protocol";
       ssl_cipher = "$ssl_cipher";
+      ssl_curve = "$ssl_curve";
+      ssl_curves = "$ssl_curves";
 
       # Performance and rate limiting
       request_time = "$request_time";
