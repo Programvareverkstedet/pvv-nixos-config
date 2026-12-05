@@ -97,6 +97,8 @@ in {
         reject_old_samples = true;
         reject_old_samples_max_age = "72h";
 
+        increment_duplicate_timestamp = true;
+
         ingestion_rate_mb = 32;
         ingestion_burst_size_mb = 64;
         per_stream_rate_limit = "32MB";
