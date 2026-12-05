@@ -46,6 +46,7 @@ revert the changes on the next nightly rebuild (tends to happen when everybody i
 |  shark                     | Virtual  | Test host for authentication, absolutely horrendous       |
 | [skrot][skr]               | Physical | Kiosk, snacks and soda                                    |
 | [temmie][tem]              | Virtual  | User websites                                             |
+| [vrengern][vrn]            | Virtual  | Nix-builders, general purpose compute                     |
 | [wenche][wen]              | Virtual  | Nix-builders, general purpose compute                     |
 
 ## Documentation
@@ -65,4 +66,5 @@ revert the changes on the next nightly rebuild (tends to happen when everybody i
 [lup]: https://wiki.pvv.ntnu.no/wiki/Maskiner/lupine
 [skr]: https://wiki.pvv.ntnu.no/wiki/Maskiner/Skrot
 [tem]: https://wiki.pvv.ntnu.no/wiki/Maskiner/temmie
+[vrn]: https://wiki.pvv.ntnu.no/wiki/Maskiner/Vrengern
 [wen]: https://wiki.pvv.ntnu.no/wiki/Maskiner/wenche

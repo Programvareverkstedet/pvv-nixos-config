@@ -274,6 +274,14 @@
           ];
           modules = [ self.nixosModules.harmonia ];
         };
+        vrengern = stableNixosConfig "vrengern" {
+          unfreePackages = [
+            "nvidia-x11"
+            "nvidia-settings"
+            "nvidia-kernel-modules"
+          ];
+          modules = [ inputs.disko.nixosModules.disko ];
+        };
         temmie = stableNixosConfig "temmie" {
           overlays = [
             inputs.bro.overlays.default
