@@ -18,12 +18,13 @@
 
     # Check computer specs
     lshw
+    pciutils
+    usbutils
 
-    # Check who is keeping open files
-    lsof
-
-    # Scan for open ports with netstat
+    # Scan for open ports and whatnot
     net-tools
+    nmap
+    tshark
 
     # Grep for files quickly
     ripgrep
