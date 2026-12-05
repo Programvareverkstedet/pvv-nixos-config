@@ -96,8 +96,10 @@ in
         (mkMachine "lupine-3")
         (mkMachine "lupine-4")
         (mkMachine "lupine-5")
+        (mkMachine "sam")
         (mkMachine "skrot")
         (mkMachine "temmie")
+        (mkMachine "vrengern")
         (mkMachine "wenche")
 
         (mkMachine "balduzius")
