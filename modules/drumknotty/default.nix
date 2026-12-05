@@ -128,7 +128,7 @@ in
         };
       in lib.optionals cfg.dibbler.enable [
         "screen -t dibbler ${lib.getExe cfg.dibbler.package} ${dibblerArgs} loop"
-
+        "exec !.. ${lib.getExe' pkgs.coreutils "stty"} iutf8"
       ])
 
       (let
@@ -137,6 +137,7 @@ in
         };
       in lib.optionals cfg.worblehat.enable [
         "screen -t worblehat ${lib.getExe cfg.worblehat.package} ${worblehatArgs} cli"
+        "exec !.. ${lib.getExe' pkgs.coreutils "stty"} iutf8"
       ])
 
       [ "select 0" ]
