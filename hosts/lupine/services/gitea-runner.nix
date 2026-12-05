@@ -1,6 +1,7 @@
 { config, lib, unstablePkgs, values, lupineName, ... }:
 let
-  cfg = config.services.gitea-actions-runner.instances.${lupineName};
+  instanceName = lib.replaceStrings [ "-" ] [ "" ] lupineName;
+  cfg = config.services.gitea-actions-runner.instances.${instanceName};
 in
 {
   # This is unfortunately state, and has to be generated one at a time :(
@@ -12,7 +13,7 @@ in
     secrets."gitea/runners/token" = {
       key = "gitea/runners/${lupineName}";
       restartUnits = [
-        "gitea-runner-${lupineName}.service"
+        "gitea-runner-${instanceName}.service"
       ];
     };
   };
@@ -36,7 +37,7 @@ in
       vendorHash = "sha256-VTozER+0Mq8bbrDbEsscw9nJoLyHszPIH7A0PT7Q08o=";
     };
 
-    instances.${lupineName} = {
+    instances.${instanceName} = {
       enable = true;
       name = "git-runner-${lupineName}";
       url = "https://git.pvv.ntnu.no";
