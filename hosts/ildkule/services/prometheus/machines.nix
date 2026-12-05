@@ -31,10 +31,12 @@
       microbel = { os = "Linux"; smartctl = true; };
       mirage.os = "Linux";
       orchid = { os = "Linux"; smartctl = true; };
+      sam = mkNixos { };
       skrot = mkNixos { smartctl = true; };
       smask.os = "OpenBSD";
       sunset.os = "Linux";
       temmie = mkNixos { };
+      vrengern = mkNixos { };
       wegonke = { os = "Linux"; smartctl = true; };
       wenche = mkNixos { };
     };
