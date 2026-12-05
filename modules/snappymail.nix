@@ -58,6 +58,7 @@ in {
         upload_max_filesize = maxUploadSize;
         post_max_size = maxUploadSize;
         memory_limit = maxUploadSize;
+        disable_functions = "pcntl_signal";
       };
 
       settings = {
