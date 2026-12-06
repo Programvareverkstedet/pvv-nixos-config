@@ -59,7 +59,7 @@ in {
     };
   };
 
-  nodes.hildring = mkDevice "hildring" {
+  nodes.sunset = mkDevice "sunset" {
     guestType = "proxmox";
     parent = config.nodes.powerpuff-cluster.id;
     deviceType = "loginbox";
@@ -68,7 +68,7 @@ in {
     interfaceGroups = [ [ "eth0" ] ];
     interfaces.eth0 = {
       network = "pvv";
-      mac = "00:0c:29:e7:dd:79";
+      mac = "bc:24:11:70:78:46";
       addresses = [
         "129.241.210.176"
         "2001:700:300:1900::1:9"

@@ -17,7 +17,6 @@ let
     "buttercup"
     "demiurgen"
     "dvask"
-    "hildring"
     "homeassistant"
     "innovation"
     "isvegg"

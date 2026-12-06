@@ -108,7 +108,6 @@ in
         (mkMachine "buskerud")
         (mkMachine "buttercup")
         (mkMachine "demiurgen")
-        (mkMachine "hildring")
         (mkMachine "homeassistant")
         (mkMachine "innovation")
         (mkMachine "isvegg")
