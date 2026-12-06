@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 {
   imports = [
-    ./fluentbit.nix
+    ./fluent-bit.nix
     ./rate-limiting.nix
   ];
 

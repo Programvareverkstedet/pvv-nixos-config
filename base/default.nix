@@ -26,7 +26,7 @@
     ./services/auto-upgrade.nix
     ./services/cadvisor.nix
     ./services/dbus.nix
-    ./services/fluentbit.nix
+    ./services/fluent-bit.nix
     ./services/fwupd.nix
     ./services/journald-upload.nix
     ./services/logrotate.nix

@@ -3,7 +3,7 @@
     ./audit.nix
     ./denied-paths.nix
     ./egress-firewall.nix
-    ./fluentbit.nix
+    ./fluent-bit.nix
     ./httpd.nix
     ./log-processor.nix
     ./mail.nix
