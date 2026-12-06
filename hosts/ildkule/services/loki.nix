@@ -104,7 +104,7 @@ in {
         per_stream_rate_limit = "32MB";
         per_stream_rate_limit_burst = "64MB";
 
-        retention_period = "${toString (40 * 24)}h";
+        retention_period = "${toString (180 * 24)}h";
 
         max_query_series = 5000;
       };

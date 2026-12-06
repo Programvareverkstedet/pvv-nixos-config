@@ -27,8 +27,8 @@ in {
 
     listenAddress = "127.0.0.1";
     port = 9001;
-    retentionTime = "90d";
-    extraFlags = [ "--storage.tsdb.retention.size=100GB" ];
+    retentionTime = "365d";
+    extraFlags = [ "--storage.tsdb.retention.size=400GB" ];
 
     globalConfig = {
       scrape_interval = "10s";
