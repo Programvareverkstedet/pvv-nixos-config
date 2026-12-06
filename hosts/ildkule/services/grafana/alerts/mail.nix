@@ -23,6 +23,7 @@ in
             {job="systemd-journal", host="microbel", syslog_identifier="exim4"}
               | exim_type="delivery"
               | exim_transport="remote_smtp"
+              | exim_sender!~`.+-bounces(\+.*)?@(list\.)?pvv\.org`
             [1h]
           ))
         '';
