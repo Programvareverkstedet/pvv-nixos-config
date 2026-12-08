@@ -10,7 +10,10 @@ in
   services.journald.remote = {
     enable = true;
     output = "/var/log/journal/remote/remote.journal";
-    settings.Remote.SplitMode = "none";
+    settings.Remote = {
+      SplitMode = "none";
+      Compression = "no";
+    };
   };
 
   systemd.sockets."systemd-journal-remote" = {

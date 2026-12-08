@@ -10,6 +10,7 @@ in
       ServerKeyFile = "-";
       ServerCertificateFile = "-";
       TrustedCertificateFile = config.security.pki.caBundle;
+      Compression = "no";
     };
   };
 
