@@ -1,5 +1,6 @@
 { lib, ... }:
 {
+  security.acme.certs."mta-sts.pvv.ntnu.no".extraDomainNames = [ "mta-sts.pvv.org" ];
   services.nginx.virtualHosts =
     let
       mkSubdomain = subdomain: [
