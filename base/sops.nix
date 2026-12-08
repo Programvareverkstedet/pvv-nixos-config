@@ -5,9 +5,9 @@
   in lib.mkIf (builtins.pathExists secretsFilePath) secretsFilePath;
 
   sops.age = lib.mkIf (config.sops.secrets != { }) {
-    sshKeyPaths = lib.mkDefault [ "/etc/ssh/ssh_host_ed25519_key" ];
+    sshKeyPaths = [ ];
     keyFile = "/var/lib/sops-nix/key.txt";
-    generateKey = true;
+    generateKey = false;
   };
 
   security.audit = lib.mkIf (config.security.audit.enable && config.sops.secrets != { }) {
