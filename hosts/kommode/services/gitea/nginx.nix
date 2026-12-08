@@ -24,6 +24,12 @@ in
       include ${fingerprintBlockListFile};
     }
 
+    map "$request_method|$http_sec_fetch_site|$request_uri|$http_cookie" $gitea_cookie_challenge {
+      default "";
+      "~^GET\|same-origin\|/[^/]+/[^/]+/(issues|pulls)\?(.*&)?(labels|assignee|poster|mentioned|milestone|project)=.*\|$" block;
+      "~^GET\|[^|]*\|/[^/]+/[^/]+/(issues|pulls)\?(.*&)?(labels|assignee|poster|mentioned|milestone|project)=.*\|$" challenge;
+    }
+
     proxy_cache_path /var/cache/nginx/gitea-assets levels=1:2 keys_zone=gitea_assets:10m max_size=1g inactive=7d use_temp_path=off;
     proxy_cache_path /var/cache/nginx/gitea-authcheck levels=1:2 keys_zone=gitea_authcheck:10m max_size=64m inactive=10m use_temp_path=off;
   '';
@@ -144,6 +150,16 @@ in
       "@gitea_scrape_limited" = {
         proxyPass = "http://gitea";
         extraConfig = fingerprintBlock + ''
+          if ($gitea_cookie_challenge = block) {
+            return 403;
+          }
+
+          if ($gitea_cookie_challenge = challenge) {
+            add_header Set-Cookie "pvv_cookie_check=1; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax" always;
+            add_header Cache-Control "no-store" always;
+            return 302 $request_uri;
+          }
+
           limit_req zone=gitea_scrapers burst=5 nodelay;
           limit_req zone=gitea_ratelimit_groups burst=10 nodelay;
         '';
