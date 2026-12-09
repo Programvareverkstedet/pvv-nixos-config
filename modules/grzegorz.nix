@@ -24,10 +24,15 @@ in {
     ];
   };
 
+  systemd.user.services.greg-ng.unitConfig.ConditionUser = "greg";
+  systemd.user.sockets.greg-ng.unitConfig.ConditionUser = "greg";
+
   systemd.user.services.restart-greg-ng = {
     serviceConfig.ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user restart greg-ng.service";
+    unitConfig.ConditionUser = "greg";
     startAt = "*-*-* 06:30:00";
   };
+  systemd.user.timers.restart-greg-ng.unitConfig.ConditionUser = "greg";
 
   services.grzegorz-webui = {
     enable = true;
