@@ -115,7 +115,7 @@
             config.systemd.package
           ];
           text = let
-            revisionUrls = lib.mapAttrsToList (_: url: "${lib.removeSuffix "/nixexprs.tar.xz" url}/git-revision") nixpkgsInputUrls;
+            revisionUrls = lib.mapAttrsToList (_: url: "${dirOf url}/git-revision") nixpkgsInputUrls;
             curlArgs = lib.cli.toCommandLineShellGNU { } {
               fail = true;
               fail-early = true;
