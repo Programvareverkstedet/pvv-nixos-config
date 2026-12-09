@@ -119,6 +119,7 @@
             curlArgs = lib.cli.toCommandLineShellGNU { } {
               fail = true;
               fail-early = true;
+              follow = true;
               location = true;
               silent = true;
               show-error = true;
