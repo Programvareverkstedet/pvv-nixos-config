@@ -8,17 +8,16 @@
         "${subdomain}.pvv.org"
         "www.${subdomain}.pvv.org"
       ];
-      pvvDomains = [
+      mta-sts = mkSubdomain "mta-sts";
+    in
+    lib.genAttrs
+      [
         "pvv.ntnu.no"
         "www.pvv.ntnu.no"
         "pvv.org"
         "www.pvv.org"
-      ];
-      mta-sts = mkSubdomain "mta-sts";
-    in
-    {
-      "${lib.head pvvDomains}" = {
-        serverAliases = lib.tail pvvDomains;
+      ]
+      (_: {
         locations = {
           "^~ /.well-known/" = {
             alias = (toString ./root) + "/";
@@ -36,7 +35,8 @@
           };
 
         };
-      };
+      })
+    // {
       "${lib.head mta-sts}" = {
         enableACME = true;
         serverAliases = lib.tail mta-sts;
