@@ -70,6 +70,16 @@ in
         labels.hostname = "microbel";
         summary = "Less than 10 successful IMAP/POP3 logins in the last hour.";
       })
+
+      (mkPromAlert {
+        uid = "mail-unbound-down";
+        title = "Unbound down";
+        expr = ''unbound_up{job="unbound"}'';
+        threshold = { type = "lt"; params = [ 1 ]; };
+        severity = "critical";
+        labels.hostname = "microbel";
+        summary = "The unbound exporter can't reach unbound.";
+      })
     ])
   ];
 }
