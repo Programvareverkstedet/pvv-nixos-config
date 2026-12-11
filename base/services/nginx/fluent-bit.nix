@@ -19,6 +19,7 @@
     log_format vhost_json escape=json '${builtins.toJSON {
       time = "$time_local";
       vhost = "$host";
+      server = "$server_name";
       remote = "$remote_addr";
       user = "$remote_user";
       method = "$request_method";
