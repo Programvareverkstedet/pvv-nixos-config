@@ -31,6 +31,7 @@ in {
           final_sleep = "0s";
         };
         chunk_idle_period = "1h";
+        max_chunk_age = "48h";
         chunk_encoding = "zstd";
       };
 
