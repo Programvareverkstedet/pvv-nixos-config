@@ -25,7 +25,10 @@ in
       (mkPromAlert {
         uid = "fluent-bit-dropped-rejected";
         title = "Fluent-bit dropped logs rejected by Loki";
-        expr = increase "fluentbit_output_errors_total" "5m";
+        expr = ''
+          ${increase "fluentbit_output_errors_total" "5m"}
+            unless on (hostname) (min_over_time(up{job="nixos-fluent-bit"}[1h]) == 0)
+        '';
         for = "0s";
         subject = "{{ $labels.hostname }} ({{ $labels.name }})";
         summary = "{{ humanize $values.A.Value }} chunks dropped, Loki answers HTTP 4XX or 5XX.";
