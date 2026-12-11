@@ -25,6 +25,7 @@ in
         summary = "Less than 100 incoming fed transactions in the last hour.";
         inherit dashboardUrl;
         labels.hostname = "bicep";
+        labels.db = "postgresql";
       })
 
       (mkPromAlert {
@@ -43,6 +44,7 @@ in
         summary = "Over 100 events waiting in fed queue for 30+ minutes.";
         inherit dashboardUrl;
         labels.hostname = "bicep";
+        labels.db = "postgresql";
       })
 
       (mkPromAlert {
@@ -59,6 +61,7 @@ in
         summary = "Over 1500 events behind for 30+ minutes.";
         inherit dashboardUrl;
         labels.hostname = "bicep";
+        labels.db = "postgresql";
       })
     ])
   ];

@@ -10,6 +10,7 @@ let
     summary = "No new messages in the last 24 hours.";
     dashboardUrl = "https://grafana.pvv.ntnu.no/d/matrix-ooye";
     labels.hostname = "bicep";
+    labels.db = "postgresql";
   };
 in
 {
@@ -26,6 +27,7 @@ in
         summary = "Reported offline for 5+ minutes.";
         dashboardUrl = "https://grafana.pvv.ntnu.no/d/matrix-ooye";
         labels.hostname = "bicep";
+        labels.db = "postgresql";
       })
 
       (mkPromAlert {
@@ -37,6 +39,7 @@ in
         summary = "Events have been waiting for 30+ minutes.";
         dashboardUrl = "https://grafana.pvv.ntnu.no/d/matrix-ooye";
         labels.hostname = "bicep";
+        labels.db = "postgresql";
       })
     ])
   ];

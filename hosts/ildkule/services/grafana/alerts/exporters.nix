@@ -45,9 +45,13 @@ let
     summary = "Unscrapeable for 5 minutes, but the host still answers ping.";
   };
 
+  # These go down when postgres does
+  postgresDependentExporters = [ "gitea" "matrix-ooye" "mjolnir" "synapse" ];
+
   mkServiceExporterDownAlert = name: selector: mkPromAlert {
     uid = "service-${name}-exporter-down";
     title = "${name} exporter down";
+    labels = lib.optionalAttrs (lib.elem name postgresDependentExporters) { db = "postgresql"; };
     expr = ''
       up{${selector}}
         unless on (hostname) (${hostDown})

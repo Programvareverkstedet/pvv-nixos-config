@@ -23,6 +23,7 @@ in
         threshold = { type = "gt"; params = [ 0.8 ]; };
         for = "15m";
         labels.hostname = "bicep";
+        labels.db = "postgresql";
         summary = "More than 80% of non-superuser connection slots are in use.";
       })
 
@@ -37,6 +38,7 @@ in
         for = "1m";
         severity = "critical";
         labels.hostname = "bicep";
+        labels.db = "postgresql";
         summary = "All non-superuser connection slots are in use, so new connections are refused.";
       })
 
@@ -59,6 +61,7 @@ in
         for = "0s";
         subject = "{{ $labels.datname }}";
         labels.hostname = "bicep";
+        labels.db = "postgresql";
         description = "Someone left a transaction idling for a long time, this prevents vacuuming and holds locks.";
       })
     ])
