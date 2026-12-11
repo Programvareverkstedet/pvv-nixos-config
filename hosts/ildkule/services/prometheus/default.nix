@@ -29,7 +29,10 @@ in {
     listenAddress = "127.0.0.1";
     port = 9001;
     retentionTime = "365d";
-    extraFlags = [ "--storage.tsdb.retention.size=400GB" ];
+    extraFlags = [
+      "--storage.tsdb.retention.size=400GB"
+      "--web.enable-remote-write-receiver"
+    ];
 
     globalConfig = {
       scrape_interval = "10s";

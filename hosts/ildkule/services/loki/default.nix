@@ -4,6 +4,8 @@ let
   cfg = config.services.loki;
   stateDir = "/data/monitoring/loki";
 in {
+  imports = [ ./recording-rules ];
+
   services.loki = {
     enable = true;
     configuration = {
@@ -116,16 +118,16 @@ in {
         delete_request_store = "filesystem";
       };
 
-      # ruler = {
-      #   storage = {
-      #     type = "local";
-      #     local = {
-      #       directory = "${stateDir}/rules";
-      #     };
-      #   };
-      #   rule_path = "/etc/loki/rules";
-      #   alertmanager_url = "http://localhost:9093";
-      # };
+      ruler = {
+        rule_path = "${stateDir}/rules-temp";
+        wal.dir = "${stateDir}/ruler-wal";
+        remote_write = {
+          enabled = true;
+          clients.prometheus.url = let
+            prometheus = config.services.prometheus;
+          in "http://${prometheus.listenAddress}:${toString prometheus.port}/api/v1/write";
+        };
+      };
     };
   };
 
