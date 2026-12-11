@@ -19,6 +19,7 @@ in {
     ./phpfpm.nix
     ./postgres.nix
     ./prometheus.nix
+    ./unbound.nix
   ];
 
   services.prometheus = {
