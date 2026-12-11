@@ -17,6 +17,7 @@
     ./postgres.nix
     ./smart.nix
     ./userweb.nix
+    ./web.nix
   ];
 
   lib.grafana.alerts = rec {

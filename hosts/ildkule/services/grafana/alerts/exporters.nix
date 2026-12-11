@@ -23,7 +23,6 @@ let
     "matrix-ooye"
     "mjolnir"
     "mysql"
-    "phpfpm"
     "postgres"
     "prometheus"
   ] (job: ''job="${job}"'') // {
