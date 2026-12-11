@@ -8,6 +8,7 @@
 {
   imports = [
     ./certificates.nix
+    ./door.nix
     ./exporters.nix
     ./fluent-bit.nix
     ./hosts.nix
