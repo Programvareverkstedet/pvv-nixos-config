@@ -123,6 +123,22 @@ in
       })
 
       (mkPromAlert {
+        uid = "host-high-iowait";
+        title = "Host high iowait";
+        severity = "warning";
+        expr = ''
+          avg by (hostname, instance, job) (
+            rate(node_cpu_seconds_total{mode="iowait", ${nodeJobs}, ${excludeHosts computeHosts}}[10m])
+          )
+        '';
+        threshold = { type = "gt"; params = [ 0.6 ]; };
+        for = "15m";
+        subject = "{{ $labels.hostname }}";
+        summary = "CPUs spent >60% time waiting on I/O for the past 15 minutes.";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
+      (mkPromAlert {
         uid = "host-network-saturated";
         title = "Host network saturated";
         expr = let
