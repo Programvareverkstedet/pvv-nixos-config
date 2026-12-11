@@ -51,6 +51,31 @@ let
     in "Unpingable over IPv${toString version} for 5 minutes, still answers IPv${toString opp}.";
     dashboardUrl = icmpDashboardUrl;
   };
+
+  gatewayJob = version: "blackbox-ntnu-gateway-icmp${toString version}";
+  gatewayReachable = jobRegex: ''max_over_time(probe_success{job=~"${jobRegex}"}[2m])'';
+  uplinkDown = ''max(${gatewayReachable "${gatewayJob 4}|${gatewayJob 6}"}) == 0'';
+
+  gatewayDashboardUrl = lib.concatStrings [
+    "https://grafana.pvv.ntnu.no/d/pS6ZuGV7z/prometheus-blackbox-exporter"
+    "?var-target={{ $labels.target }}"
+    "&from=now-6h&to=now"
+  ];
+
+  mkGatewayUnreachableAlert = version: mkPromAlert {
+    uid = "ntnu-gateway-ipv${toString version}-unreachable";
+    title = "NTNU gateway unreachable over IPv${toString version}";
+    expr = ''
+      ${gatewayReachable (gatewayJob version)}
+        unless on () (${uplinkDown})
+    '';
+    threshold = { type = "lt"; params = [ 1 ]; };
+    subject = "{{ $labels.target }}";
+    summary = let
+      opp = if version == 4 then 6 else 4;
+    in "Unpingable over IPv${toString version} for 5 minutes, still answers IPv${toString opp}.";
+    dashboardUrl = gatewayDashboardUrl;
+  };
 in
 {
   services.grafana.provision.alerting.rules.settings.groups = [
@@ -67,6 +92,17 @@ in
       })
       (mkHostUnreachableAlert 4)
       (mkHostUnreachableAlert 6)
+      (mkPromAlert {
+        uid = "ntnu-uplink-down";
+        title = "NTNU uplink down";
+        expr = ''max(${gatewayReachable "${gatewayJob 4}|${gatewayJob 6}"})'';
+        threshold = { type = "lt"; params = [ 1 ]; };
+        severity = "critical";
+        summary = "Gateway unpingable on both IPv4 and IPv6 for 5 minutes.";
+        dashboardUrl = "https://grafana.pvv.ntnu.no/d/pS6ZuGV7z/prometheus-blackbox-exporter?from=now-6h&to=now";
+      })
+      (mkGatewayUnreachableAlert 4)
+      (mkGatewayUnreachableAlert 6)
       (mkPromAlert {
         uid = "host-high-cpu";
         title = "Host high CPU load";
