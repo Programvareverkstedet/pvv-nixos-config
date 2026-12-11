@@ -15,6 +15,7 @@
     ./mail.nix
     ./matrix-ooye.nix
     ./matrix-synapse.nix
+    ./nightly.nix
     ./openvpn.nix
     ./postgres.nix
     ./smart.nix
