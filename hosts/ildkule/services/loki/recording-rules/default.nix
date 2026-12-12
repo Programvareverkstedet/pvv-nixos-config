@@ -4,6 +4,7 @@ let
 in {
   imports = [
     ./sshd.nix
+    ./web.nix
   ];
 
   options.services.loki.recordingRules = lib.mkOption {
