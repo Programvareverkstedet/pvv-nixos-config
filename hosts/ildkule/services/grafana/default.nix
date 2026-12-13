@@ -52,6 +52,8 @@ in {
         tag = "grafana";
       };
 
+      database.wal = true;
+
       security = {
         disable_gravatar = true;
         cookie_secure = true;
