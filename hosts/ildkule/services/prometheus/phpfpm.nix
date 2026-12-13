@@ -1,15 +1,26 @@
 { ... }:
+let
+  pools = [
+    "idp"
+    "mediawiki"
+    "pvv-nettsiden"
+    "roundcube"
+    "snappymail"
+  ];
+in
 {
   services.prometheus.scrapeConfigs = [{
     job_name = "phpfpm";
     scheme = "https";
-    metrics_path = "/prometheus-php-fpm-exporter/metrics";
+    honor_labels = true;
 
-    static_configs = [
-      {
-        labels.hostname = "bekkalokk";
-        targets = [ "www.pvv.ntnu.no:443" ];
-      }
-    ];
+    static_configs = map (pool: {
+      labels = {
+        hostname = "bekkalokk";
+        inherit pool;
+        __metrics_path__ = "/prometheus-php-fpm-exporter/${pool}/metrics";
+      };
+      targets = [ "www.pvv.ntnu.no:443" ];
+    }) pools;
   }];
 }
