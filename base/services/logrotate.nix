@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   services.logrotate.settings.header = {
     compress = true;
@@ -13,6 +13,8 @@
     unitConfig.RequiresMountsFor = "/var/log";
     serviceConfig = {
       Slice = "system-maintenance.slice";
+      CPUSchedulingPolicy = "idle";
+      IOSchedulingClass = lib.mkForce "idle";
       ReadWritePaths = [ "/var/log" ];
     };
   };
