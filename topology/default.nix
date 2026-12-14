@@ -176,6 +176,20 @@ in {
     interfaces.ens18.network = "pvv";
   };
 
+  nodes.sam = {
+    guestType = "proxmox";
+    parent = config.nodes.powerpuff-cluster.id;
+
+    interfaces.ens18.network = "pvv";
+  };
+
+  nodes.vrengern = {
+    guestType = "proxmox";
+    parent = config.nodes.powerpuff-cluster.id;
+
+    interfaces.ens18.network = "pvv";
+  };
+
   ### PVV
 
   nodes.ntnu-veggen = mkRouter "NTNU-Veggen" {
