@@ -31,34 +31,6 @@ in {
     };
   };
 
-  nodes.tom = mkDevice "tom" {
-    guestType = "proxmox";
-    parent = config.nodes.powerpuff-cluster.id;
-    deviceIcon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/debian.svg";
-
-    interfaceGroups = [ [ "ens18" ] ];
-    interfaces.ens18 = {
-      network = "pvv";
-      mac = "00:0c:29:4d:f7:56";
-      addresses = [
-        "129.241.210.180"
-        "2001:700:300:1900::180"
-      ];
-      gateways = [
-        values.hosts.gateway
-        values.hosts.gateway6
-      ];
-    };
-
-    services = {
-      apache2 = {
-        name = "Apache2 - user websites";
-        info = "www.pvv.ntnu.no/~";
-        details.listen.text = "0.0.0.0:443";
-      };
-    };
-  };
-
   nodes.sunset = mkDevice "sunset" {
     guestType = "proxmox";
     parent = config.nodes.powerpuff-cluster.id;
