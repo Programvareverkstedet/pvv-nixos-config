@@ -176,6 +176,13 @@ in {
     interfaces.ens18.network = "pvv";
   };
 
+  nodes.wenche = {
+    guestType = "proxmox";
+    parent = config.nodes.powerpuff-cluster.id;
+
+    interfaces.ens18.network = "pvv";
+  };
+
   nodes.sam = {
     guestType = "proxmox";
     parent = config.nodes.powerpuff-cluster.id;
@@ -257,11 +264,5 @@ in {
     parent = config.nodes.stackit.id;
 
     interfaces.ens3.network = "ntnu";
-  };
-  nodes.wenche = {
-    guestType = "openstack";
-    parent = config.nodes.stackit.id;
-
-    interfaces.ens18.network = "pvv";
   };
 }
