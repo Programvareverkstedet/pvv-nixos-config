@@ -257,7 +257,7 @@ in {
     guestType = "openstack";
     parent = config.nodes.stackit.id;
 
-    interfaces.ens4.network = "ntnu";
+    interfaces.ens3.network = "ntnu";
   };
   nodes.gluttony = {
     guestType = "openstack";
