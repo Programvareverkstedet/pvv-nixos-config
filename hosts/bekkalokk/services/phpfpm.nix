@@ -17,6 +17,7 @@ in
         "php_admin_value[syslog.ident]" = lib.mkDefault "php-${name}";
         "catch_workers_output" = lib.mkDefault true;
         "decorate_workers_output" = lib.mkDefault false;
+        "request_terminate_timeout" = lib.mkDefault "60s";
       };
     }));
   };
