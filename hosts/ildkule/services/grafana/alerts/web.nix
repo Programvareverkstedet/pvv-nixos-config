@@ -15,6 +15,8 @@ let
   probes = vhosts: ''probe_success{job="blackbox-https", vhost=~"${lib.concatStringsSep "|" vhosts}"}'';
   anyDown = vhosts: "min(${probes vhosts}) < 1";
 
+  scrapeTimedOut = selector: "(scrape_duration_seconds{${selector}} >= bool 9)";
+
   mkSiteAlerts = name: { pool, vhosts }: let
     slug = lib.toLower name;
   in [
@@ -44,6 +46,23 @@ let
       subject = "${pool} on {{ $labels.hostname }}";
       summary = "php-fpm exporter can't read the ${pool} pool status, but ${name} still answers.";
       description = "Check `journalctl -eu phpfpm-${pool}` on {{ $labels.hostname }}.";
+    })
+
+    (mkPromAlert {
+      uid = "web-${slug}-phpfpm-saturated";
+      title = "${name} php-fpm pool saturated";
+      expr = let
+        selector = ''job="phpfpm", pool="${pool}"'';
+      in ''
+        max by (hostname, pool) (
+          ${scrapeTimedOut selector}
+            or (increase(phpfpm_max_children_reached{${selector}}[5m]) > bool 0)
+        )
+          unless on () (${anyDown vhosts})
+      '';
+      threshold = { type = "gt"; params = [ 0 ]; };
+      subject = "${pool} on {{ $labels.hostname }}";
+      summary = "All ${pool} workers busy for 5 minutes.";
     })
   ];
 in
