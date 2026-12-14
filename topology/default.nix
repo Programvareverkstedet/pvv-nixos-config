@@ -108,10 +108,10 @@ in {
   nodes.bekkalokk.hardware.info = "Supermicro X9SCL/X9SCM";
 
   nodes.lupine-1.hardware.info = "Dell OptiPlex 7040";
-  # nodes.lupine-2.hardware.info = "Dell OptiPlex 5050";
+  nodes.lupine-2.hardware.info = "Dell OptiPlex 7040";
   nodes.lupine-3.hardware.info = "Dell OptiPlex 5050";
   nodes.lupine-4.hardware.info = "Dell OptiPlex 5050";
-  # nodes.lupine-5.hardware.info = "Dell OptiPlex 5050";
+  nodes.lupine-5.hardware.info = "Dell OptiPlex 5050";
 
   nodes.buskerud = mkDevice "buskerud" {
     deviceIcon = ./icons/proxmox.svg;
