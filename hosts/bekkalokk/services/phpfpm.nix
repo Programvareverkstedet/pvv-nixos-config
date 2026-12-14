@@ -1,12 +1,13 @@
-{ lib, ... }:
+{ config, lib, pkgs, ... }:
 let
-  pools = map (pool: "phpfpm-${pool}") [
+  poolNames = [
     "idp"
     "mediawiki"
     "pvv-nettsiden"
     "roundcube"
     "snappymail"
   ];
+  pools = map (pool: "phpfpm-${pool}") poolNames;
 in
 {
   options.services.phpfpm.pools = lib.mkOption {
@@ -18,6 +19,7 @@ in
         "catch_workers_output" = lib.mkDefault true;
         "decorate_workers_output" = lib.mkDefault false;
         "request_terminate_timeout" = lib.mkDefault "60s";
+        "ping.path" = lib.mkDefault "/ping";
       };
     }));
   };
@@ -45,5 +47,35 @@ in
       UMask = lib.mkOverride 90 "0077";
       KeyringMode = "private";
     };
-  });
+  })
+  // {
+    "phpfpm-healthcheck@" = {
+      description = "Ping the %i php-fpm pool";
+      requisite = [ "phpfpm-%i.service" ];
+      after = [ "phpfpm-%i.service" ];
+      onFailure = [ "phpfpm-restart@%i.service" ];
+      environment = {
+        SCRIPT_NAME = "/ping";
+        SCRIPT_FILENAME = "/ping";
+        REQUEST_METHOD = "GET";
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        Slice = "system-monitoring.slice";
+        ExecStart = "${lib.getExe' pkgs.coreutils "timeout"} 90 ${lib.getExe pkgs.fcgi} -bind -connect /run/phpfpm/%i.sock";
+      };
+    };
+
+    "phpfpm-restart@" = {
+      description = "Restart the %i php-fpm pool";
+      serviceConfig = {
+        Type = "oneshot";
+        Slice = "system-monitoring.slice";
+        ExecStart = "${lib.getExe' config.systemd.package "systemctl"} restart phpfpm-%i.service";
+      };
+    };
+  };
+
+  config.systemd.timers."phpfpm-healthcheck@".timerConfig.OnCalendar = "*:0/5";
+  config.systemd.targets.timers.wants = map (pool: "phpfpm-healthcheck@${pool}.timer") poolNames;
 }
