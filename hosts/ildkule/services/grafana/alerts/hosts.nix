@@ -282,6 +282,23 @@ in
         dashboardUrl = nodeDashboardUrl;
       })
 
+      (let
+        selector = ''${nodeJobs}, fstype=~"ext[234]|btrfs|zfs|vfat|ufs|ffs|msdosfs"'';
+      in mkPromAlert {
+        uid = "host-filesystem-readonly";
+        title = "Filesystem mounted read-only";
+        expr = ''
+          count by (hostname, instance, job, mountpoint) (
+            node_filesystem_readonly{${selector}, mountpoint!="/nix/store"} == 1
+          )
+        '';
+        threshold = { type = "gt"; params = [ 0 ]; };
+        severity = "critical";
+        subject = "{{ $labels.mountpoint }} on {{ $labels.hostname }}";
+        summary = "Read-only for 5 minutes.";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
       (mkPromAlert {
         uid = "host-conntrack-high";
         title = "Host conntrack table filling up";
