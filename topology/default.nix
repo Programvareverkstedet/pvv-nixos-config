@@ -78,7 +78,7 @@ in {
     connections = let
       connections' = [
         (mkConnection "bekkalokk" "enp2s0")
-        # (mkConnection "bicep" "enp6s0f0") # NOTE: physical machine is dead at the moment
+        (mkConnection "bicep" "ens10f3")
         (mkConnection "buskerud" "eth1")
         # (mkConnection "knutsen" "eth1")
         (mkConnection "powerpuff-cluster" "eth1")
@@ -161,12 +161,9 @@ in {
   };
 
   nodes.bicep = {
-    guestType = "proxmox";
-    parent = config.nodes.powerpuff-cluster.id;
+    hardware.info = "HP ProLiant DL370 G6";
 
-    # hardware.info = "HP Proliant DL370G6";
-
-    interfaces.ens18.network = "pvv";
+    interfaces.ens10f3.network = "pvv";
   };
 
   nodes.temmie = {
