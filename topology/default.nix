@@ -92,7 +92,6 @@ in {
         (mkConnection "innovation" "em0")
         (mkConnection "microbel" "eth0")
         (mkConnection "isvegg" "eth0")
-        (mkConnection "ameno" "eth0")
         (mkConnection "sleipner" "eno0")
       ];
     in

@@ -209,35 +209,6 @@ in {
     };
   };
 
-  nodes.ameno = mkDevice "ameno" {
-    deviceIcon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/ubuntu.svg";
-
-    hardware.info = "Raspberry Pi 2B 1.1";
-
-    interfaceGroups = [ [ "eth0" ] ];
-    interfaces.eth0 = {
-      mac = "b8:27:eb:62:1d:d8";
-      addresses = [
-        "129.241.210.230"
-        "129.241.210.211"
-        "129.241.210.153"
-        "2001:700:300:1900:ba27:ebff:fe62:1dd8"
-        "2001:700:300:1900::4:230"
-      ];
-      gateways = [
-        values.hosts.gateway
-        values.hosts.gateway6
-      ];
-    };
-    services = {
-      bind = {
-        name = "Bind DNS";
-        icon = ./icons/bind9.png;
-        info = "hostmaster.pvv.ntnu.no";
-        details.listen.text = "0.0.0.0:53";
-      };
-    };
-  };
 
   nodes.torskas = mkDevice "torskas" {
     deviceIcon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/arch_linux.svg";
