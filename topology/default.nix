@@ -232,7 +232,7 @@ in {
         (mkConnection "skrot" "enp2s0")
         (mkConnection "homeassistant" "eth0")
         (mkConnection "orchid" "eth0")
-        (mkConnection "principal" "em0")
+        (mkConnection "principal" "re0")
       ];
     in
     assert (lib.length connections' <= 15);
