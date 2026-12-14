@@ -6,8 +6,7 @@ let
     mkRouter
     mkSwitch
     mkDevice
-    mkConnection
-    mkConnectionRev;
+    mkConnection;
 in {
   imports = [
     ./non-nixos-machines.nix
@@ -36,72 +35,63 @@ in {
     cidrv6 = values.ntnu.ipv6-space;
   };
 
+  networks.ntnu-guest = {
+    name = "NTNU guest network (gamlenettet)";
+    cidrv4 = "10.53.24.0/22";
+    cidrv6 = "2001:700:300:17b3::/64";
+  };
+
+  networks.kana-nat = {
+    name = "kana Wi-Fi (NAT)";
+    cidrv4 = "192.168.88.0/24";
+  };
+
   nodes.internet = mkInternet {
     connections = mkConnection "ntnu" "wan1";
   };
 
   nodes.ntnu = mkRouter "NTNU" {
     interfaceGroups = [ ["wan1"] ["eth1" "eth2" "eth3"] ];
-    connections.eth1 = mkConnection "ntnu-pvv-router" "wan1";
-    connections.eth2 = mkConnection "ntnu-veggen" "wan1";
+    connections.eth1 = mkConnection "el-swd" "wan1";
+    connections.eth2 = mkConnection "kjemi-dsw" "wan1";
     connections.eth3 = mkConnection "stackit" "*";
     interfaces.eth1.network = "ntnu";
   };
 
   ### Brus
 
-  nodes.ntnu-pvv-router = mkRouter "NTNU PVV Gateway" {
+  nodes.el-swd = mkRouter "el-swd (NTNU, Elektro)" {
     interfaceGroups = [ ["wan1"] ["eth1"] ];
-    connections.eth1 = mkConnection "knutsen" "em1";
-    interfaces.eth1.network = "ntnu";
+    connections.eth1 = mkConnection "el-326-sw" "uplink";
+    interfaces.eth1.network = "pvv";
   };
 
-  nodes.knutsen = mkRouter "knutsen" {
-    deviceIcon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/freebsd.svg";
-
-    interfaceGroups = [ ["em0"] ["em1"] ["vpn1"] ];
-
-    connections.em0 = mkConnection "nintendo" "eth0";
-
-    # connections.vpn1 = mkConnection "ludvigsen" "vpn1";
-    interfaces.vpn1.network = "site-vpn";
-    interfaces.vpn1.virtual = true;
-    interfaces.vpn1.icon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/openvpn.svg";
-
-    interfaces.em0.network = "pvv";
-    interfaces.em1.network = "ntnu";
+  nodes.el-326-sw = mkSwitch "el-326-sw (NTNU)" {
+    interfaceGroups = [ [ "uplink" "A6" ] ];
+    connections.A6 = mkConnection "nintendo" "port19";
   };
 
   nodes.nintendo = mkSwitch "Nintendo (brus switch)" {
-    interfaceGroups =  [ (lib.genList (i: "eth${toString i}") 16) ];
+    interfaceGroups = [ (lib.genList (i: "port${toString (i + 1)}") 24) ];
 
-    connections = let
-      connections' = [
-        (mkConnection "bekkalokk" "enp2s0")
-        (mkConnection "bicep" "ens10f3")
-        (mkConnection "buskerud" "eth1")
-        # (mkConnection "knutsen" "eth1")
-        (mkConnection "powerpuff-cluster" "eth1")
-        (mkConnection "powerpuff-cluster" "eth2")
-        (mkConnection "powerpuff-cluster" "eth3")
-        (mkConnection "lupine-1" "enp0s31f6")
-        (mkConnection "lupine-2" "enp0s31f6")
-        (mkConnection "lupine-3" "enp0s31f6")
-        (mkConnection "lupine-4" "enp0s31f6")
-        (mkConnection "lupine-5" "enp0s31f6")
-        (mkConnection "innovation" "em0")
-        (mkConnection "microbel" "eth0")
-        (mkConnection "isvegg" "eth0")
-        (mkConnection "sleipner" "eno0")
-      ];
-    in
-    assert (lib.length connections' <= 15);
-    builtins.listToAttrs (
-      lib.zipListsWith
-        (a: b: lib.nameValuePair a b)
-        (lib.genList (i: "eth${toString (i + 1)}") 15)
-        connections'
-    );
+    connections = {
+      port1 = mkConnection "innovation" "em0";
+      port2 = mkConnection "isvegg" "eno1";
+      port3 = mkConnection "powerpuff-cluster" "blossom";
+      port5 = mkConnection "lupine-5" "enp0s31f6";
+      port8 = mkConnection "sleipner" "enp2s0";
+      port9 = mkConnection "lupine-3" "enp0s31f6";
+      port10 = mkConnection "buskerud" "eth1";
+      port11 = mkConnection "bicep" "ens10f3";
+      port13 = mkConnection "knutsen" "em0";
+      port14 = mkConnection "microbel" "eth0";
+      port15 = mkConnection "powerpuff-cluster" "bubbles";
+      port16 = mkConnection "bekkalokk" "enp2s0";
+      port20 = mkConnection "lupine-4" "enp0s31f6";
+      port21 = mkConnection "lupine-1" "enp0s31f6";
+      port23 = mkConnection "powerpuff-cluster" "buttercup";
+      port24 = mkConnection "lupine-2" "enp0s31f6";
+    };
   };
 
   nodes.bekkalokk.hardware.info = "Supermicro X9SCL/X9SCM";
@@ -111,6 +101,14 @@ in {
   nodes.lupine-3.hardware.info = "Dell OptiPlex 5050";
   nodes.lupine-4.hardware.info = "Dell OptiPlex 5050";
   nodes.lupine-5.hardware.info = "Dell OptiPlex 5050";
+
+  nodes.lupine-5.interfaces.br0.sharesNetworkWith = lib.mkForce [ (x: x == "enp0s31f6") ];
+  nodes.lupine-5.interfaces.tap0 = {
+    network = "site-vpn";
+    virtual = true;
+    icon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/openvpn.svg";
+    sharesNetworkWith = lib.mkForce [ ];
+  };
 
   nodes.buskerud = mkDevice "buskerud" {
     deviceIcon = ./icons/proxmox.svg;
@@ -140,7 +138,7 @@ in {
 
     hardware.info = "Dell PowerEdge R730 x 3";
 
-    interfaceGroups = [ [ "eth1" "eth2" "eth3" ] ];
+    interfaceGroups = [ [ "blossom" "bubbles" "buttercup" ] ];
 
     services = {
       proxmox = {
@@ -157,12 +155,6 @@ in {
     parent = config.nodes.powerpuff-cluster.id;
 
     interfaces.ens18.network = "pvv";
-  };
-
-  nodes.bicep = {
-    hardware.info = "HP ProLiant DL370 G6";
-
-    interfaces.ens10f3.network = "pvv";
   };
 
   nodes.temmie = {
@@ -193,53 +185,62 @@ in {
     interfaces.ens18.network = "pvv";
   };
 
-  ### PVV
+  ### PVV office
 
-  nodes.ntnu-veggen = mkRouter "NTNU-Veggen" {
+  nodes.kjemi-dsw = mkRouter "kjemi-dsw (NTNU, Kjemi)" {
     interfaceGroups = [ ["wan1"] ["eth1"] ];
-    connections.eth1 = mkConnection "ludvigsen" "re0";
+    connections.eth1 = mkConnection "kjemi-375-sw" "uplink";
+    interfaces.eth1.network = "ntnu-guest";
+  };
+
+  nodes.kjemi-375-sw = mkSwitch "kjemi-375-sw (NTNU)" {
+    interfaceGroups = [ [ "uplink" "I18" ] [ "C15" "I17" "koserom" ] ];
+    connections = {
+      I18 = mkConnection "ludvigsen" "em1";
+      C15 = mkConnection "ambidextrous" "port1";
+      I17 = mkConnection "skrot" "enp2s0";
+      koserom = mkConnection "sanctuary" "ethernet_0";
+    };
   };
 
   nodes.ludvigsen = mkRouter "ludvigsen" {
     deviceIcon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/freebsd.svg";
 
-    interfaceGroups = [ [ "re0" ] [ "em0" ] [ "vpn1" ] ];
+    interfaceGroups = [ [ "em1" ] [ "em0" ] [ "tap0" ] ];
 
-    connections.em0 = mkConnection "pvv-switch" "eth0";
+    connections.em0 = mkConnection "ambidextrous" "port2";
+    connections.tap0 = mkConnection "lupine-5" "tap0";
 
-    interfaces.vpn1.network = "site-vpn";
-    interfaces.vpn1.virtual = true;
-    interfaces.vpn1.icon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/openvpn.svg";
+    interfaces.tap0 = {
+      network = "site-vpn";
+      virtual = true;
+      icon = "${pkgs.super-tiny-icons}/share/icons/SuperTinyIcons/svg/openvpn.svg";
+    };
 
-    interfaces.re0.network = "ntnu";
+    interfaces.em1.network = "ntnu-guest";
     interfaces.em0.network = "pvv";
   };
 
-  nodes.pvv-switch = mkSwitch "PVV Switch (Terminalrommet)" {
-    interfaceGroups =  [ (lib.genList (i: "eth${toString i}") 16) ];
-    connections = let
-      connections' = [
-        (mkConnection "brzeczyszczykiewicz" "eno1")
-        (mkConnection "georg" "eno1")
-        (mkConnection "wegonke" "enp4s0")
-        (mkConnection "demiurgen" "eno1")
-        (mkConnection "sanctuary" "ethernet_0")
-        (mkConnection "torskas" "eth0")
-        (mkConnection "skrot" "enp2s0")
-        (mkConnection "homeassistant" "eth0")
-        (mkConnection "orchid" "eth0")
-        (mkConnection "principal" "re0")
-      ];
-    in
-    assert (lib.length connections' <= 15);
-    builtins.listToAttrs (
-      lib.zipListsWith
-        (a: b: lib.nameValuePair a b)
-        (lib.genList (i: "eth${toString (i + 1)}") 15)
-        connections'
-    );
+  nodes.ambidextrous = mkSwitch "ambidextrous" {
+    interfaceGroups = [ (lib.genList (i: "port${toString (i + 1)}") 5) ];
+    connections = {
+      port3 = mkConnection "georg" "eno1";
+      port4 = mkConnection "brzeczyszczykiewicz" "eno1";
+      port5 = mkConnection "terminal-room-switch" "port1";
+    };
   };
 
+  nodes.terminal-room-switch = mkSwitch "Terminal room switch" {
+    interfaceGroups = [ (lib.genList (i: "port${toString (i + 1)}") 7) ];
+    connections = {
+      port2 = mkConnection "demiurgen" "eno1";
+      port3 = mkConnection "orchid" "enp35s0";
+      port4 = mkConnection "wegonke" "enp4s0";
+      port5 = mkConnection "kana" "ether1";
+      port6 = mkConnection "principal" "re0";
+      port7 = mkConnection "homeassistant" "end0";
+    };
+  };
 
   ### Openstack
 
