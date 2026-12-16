@@ -152,6 +152,25 @@ in
       })
 
       (mkPromAlert {
+        uid = "disk-latency-high";
+        title = "Disk latency high";
+        expr = let
+          rate = metric: ''
+            rate(${metric}{${nodeJobs}, device=~"sd.+|nvme.+|vd.+|xvd.+|mmcblk.+"}[5m])
+          '';
+        in ''
+          (${rate "node_disk_read_time_seconds_total"} + ${rate "node_disk_write_time_seconds_total"})
+          /
+          ((${rate "node_disk_reads_completed_total"} + ${rate "node_disk_writes_completed_total"}) > 1)
+        '';
+        threshold = { type = "gt"; params = [ 0.1 ]; };
+        for = "30m";
+        subject = "{{ $labels.device }} on {{ $labels.hostname }}";
+        summary = "Average I/O request took >100ms for the past 30 minutes.";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
+      (mkPromAlert {
         uid = "host-network-saturated";
         title = "Host network saturated";
         expr = let
