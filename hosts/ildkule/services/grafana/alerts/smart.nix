@@ -36,9 +36,15 @@ in
                 "Wear_Leveling_Count"
                 "SSD_Life_Left"
                 "Percent_Lifetime_Remain"
-                "Media_Wearout_Indicator"
               ]}"
             }
+            or
+            # Our Samsung PM800 disks (innovation) report `1` for Media_Wearout_Indicator (233),
+            # those should use Wear_Leveling_Count (177) instead.
+            (
+              smartctl_device_attribute{attribute_value_type="value", attribute_name="Media_Wearout_Indicator"}
+                unless on (hostname, device) smartctl_device{model_name=~"(?i)samsung.*"}
+            )
           )
         '';
         threshold = { type = "lt"; params = [ 20 ]; };
