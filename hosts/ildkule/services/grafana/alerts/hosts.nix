@@ -123,6 +123,19 @@ in
       })
 
       (mkPromAlert {
+        uid = "host-cpu-pressure";
+        title = "Host CPU saturated";
+        expr = ''
+          rate(node_pressure_cpu_waiting_seconds_total{${nodeJobs}, ${excludeHosts computeHosts}}[5m])
+        '';
+        threshold = { type = "gt"; params = [ 0.2 ]; };
+        for = "15m";
+        subject = "{{ $labels.hostname }}";
+        summary = "Processes waited for CPU >20% of the time for the past 15 minutes.";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
+      (mkPromAlert {
         uid = "host-high-iowait";
         title = "Host high iowait";
         severity = "warning";
