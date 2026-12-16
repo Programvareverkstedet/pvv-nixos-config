@@ -211,6 +211,19 @@ in
         dashboardUrl = nodeDashboardUrl;
       })
 
+      (mkPromAlert {
+        uid = "host-memory-pressure";
+        title = "Host memory thrashing";
+        expr = ''
+          rate(node_pressure_memory_stalled_seconds_total{${nodeJobs}}[5m])
+        '';
+        threshold = { type = "gt"; params = [ 0.1 ]; };
+        for = "15m";
+        subject = "{{ $labels.hostname }}";
+        summary = "Processes waited for RAM >10% of the time for the past 15 minutes.";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
       (let
         expr = ''
           max by (hostname, device) (
