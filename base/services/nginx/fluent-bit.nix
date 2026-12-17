@@ -1,4 +1,39 @@
 { config, lib, values, ... }:
+let
+  logFields = {
+    vhost = "$host";
+    server = "$server_name";
+    remote = "$remote_addr";
+    user = "$remote_user";
+    method = "$request_method";
+    path = "$request_uri";
+    protocol = "$server_protocol";
+    invalid_request = "$log_invalid_request";
+    status = "$status";
+    bytes = "$body_bytes_sent";
+    referer = "$http_referer";
+    agent = "$http_user_agent";
+
+    # Client fingerprinting
+    sec_ch_ua = "$http_sec_ch_ua";
+    sec_fetch_site = "$http_sec_fetch_site";
+    sec_fetch_mode = "$http_sec_fetch_mode";
+    sec_fetch_dest = "$http_sec_fetch_dest";
+    accept_language = "$http_accept_language";
+    accept_encoding = "$http_accept_encoding";
+    has_cookie = "$log_has_cookie";
+    connection_requests = "$connection_requests";
+    ssl_protocol = "$ssl_protocol";
+    ssl_cipher = "$ssl_cipher";
+    ssl_curve = "$ssl_curve";
+    ssl_curves = "$ssl_curves";
+
+    # Performance and rate limiting
+    request_time = "$request_time";
+    upstream_response_time = "$upstream_response_time";
+    limit_req_status = "$limit_req_status";
+  };
+in
 {
   # Configure nginx to log a whole bunch of extra stuff as JSON,
   # which can be parsed and sent as structured logs by fluent-bit.
@@ -16,40 +51,10 @@
       default "1";
     }
 
-    log_format vhost_json escape=json '${builtins.toJSON {
+    log_format vhost_json escape=json '${builtins.toJSON (logFields // {
       time = "$time_local";
-      vhost = "$host";
-      server = "$server_name";
-      remote = "$remote_addr";
-      user = "$remote_user";
-      method = "$request_method";
-      path = "$request_uri";
-      protocol = "$server_protocol";
-      invalid_request = "$log_invalid_request";
-      status = "$status";
-      bytes = "$body_bytes_sent";
-      referer = "$http_referer";
-      agent = "$http_user_agent";
-
-      # Client fingerprinting
-      sec_ch_ua = "$http_sec_ch_ua";
-      sec_fetch_site = "$http_sec_fetch_site";
-      sec_fetch_mode = "$http_sec_fetch_mode";
-      sec_fetch_dest = "$http_sec_fetch_dest";
-      accept_language = "$http_accept_language";
-      accept_encoding = "$http_accept_encoding";
-      has_cookie = "$log_has_cookie";
-      connection_requests = "$connection_requests";
-      ssl_protocol = "$ssl_protocol";
-      ssl_cipher = "$ssl_cipher";
-      ssl_curve = "$ssl_curve";
-      ssl_curves = "$ssl_curves";
-
-      # Performance and rate limiting
-      request_time = "$request_time";
-      upstream_response_time = "$upstream_response_time";
-      limit_req_status = "$limit_req_status";
-    }}';
+      message = "$request_method $host$request_uri $status";
+    })}';
     access_log /var/log/nginx/access.log vhost_json;
     error_log /var/log/nginx/error.log;
   '';
@@ -235,6 +240,7 @@
         "level"
         "job"
       ];
+      structured_metadata = lib.concatMapStringsSep "," (k: k + "=$" + k) (lib.attrNames logFields);
 
       retry_limit = "no_limits";
       "storage.total_limit_size" = "256M";
