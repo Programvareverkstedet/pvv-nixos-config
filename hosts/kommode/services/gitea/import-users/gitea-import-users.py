@@ -23,16 +23,25 @@ if PASSWD_FILE_PATH is None:
 
 
 def gitea_list_all_users() -> dict[str, dict[str, any]] | None:
-    r = requests.get(
-        GITEA_API_URL + '/admin/users',
-        headers={'Authorization': 'token ' + API_TOKEN}
-    )
+    users = {}
+    page = 1
+    while True:
+        r = requests.get(
+            GITEA_API_URL + '/admin/users',
+            params={'page': page, 'limit': 50},
+            headers={'Authorization': 'token ' + API_TOKEN},
+        )
 
-    if r.status_code != 200:
-        print('Failed to get users:', r.text)
-        return None
+        if r.status_code != 200:
+            print('Failed to get users:', r.text)
+            return None
 
-    return {user['login']: user for user in r.json()}
+        page_users = r.json()
+        if not page_users:
+            return users
+
+        users.update({user['login']: user for user in page_users})
+        page += 1
 
 
 def gitea_create_user(username: str, userdata: dict[str, any]) -> bool:
