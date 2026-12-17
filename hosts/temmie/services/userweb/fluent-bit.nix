@@ -7,7 +7,7 @@ in {
     {
       name = "apache_access";
       format = "regex";
-      regex = ''^(?<remote>[^ ]*) [^ ]* (?<user>[^ ]*) \[(?<time>[^\]]*)\] "(?<method>\S+)(?: +(?<path>[^\"]*?) +\S*)?" (?<status>[^ ]*) (?<bytes>[^ ]*)(?: "(?<referer>[^\"]*)" "(?<agent>[^\"]*)")?$'';
+      regex = ''^(?<remote>[^ ]*) [^ ]* (?<user>[^ ]*) \[(?<time>[^\]]*)\] "(?<message>(?<method>\S+)(?: +(?<path>[^\"]*?) +\S*)?)" (?<status>[^ ]*) (?<bytes>[^ ]*)(?: "(?<referer>[^\"]*)" "(?<agent>[^\"]*)")?$'';
       time_key = "time";
       time_format = "%d/%b/%Y:%H:%M:%S %z";
       time_keep = false;
@@ -109,7 +109,6 @@ in {
           "level info"
           "job httpd-access"
         ];
-        rename = [ "userweb_user userweb-user" ];
       }
       {
         name = "modify";
@@ -181,6 +180,17 @@ in {
       label_keys = lib.concatMapStringsSep "," (k: "$" + k) [
         "level"
         "job"
+      ];
+      structured_metadata = lib.concatMapStringsSep "," (k: k + "=$" + k) [
+        "remote"
+        "user"
+        "method"
+        "path"
+        "status"
+        "bytes"
+        "referer"
+        "agent"
+        "userweb_user"
       ];
 
       retry_limit = "no_limits";
