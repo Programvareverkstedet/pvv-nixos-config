@@ -20,7 +20,7 @@ in {
     {
       name = "userweb_path";
       format = "regex";
-      regex = ''^/~(?<userweb_user>[^/]+)/.*$'';
+      regex = ''^/(?:~|%7[eE])(?<userweb_user>[^/?#]+)'';
     }
   ];
 
