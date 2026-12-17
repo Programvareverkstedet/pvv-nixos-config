@@ -1,4 +1,11 @@
-{ config, pkgs, lib, values, fp, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  values,
+  fp,
+  ...
+}:
 let
   cfg = config.services.matrix-ooye;
 in
@@ -142,27 +149,39 @@ in
 
   services.nginx.virtualHosts."ooye.pvv.ntnu.no" = {
     enableACME = true;
-    locations = let
-      metricsOnly = ''
-        allow 127.0.0.1;
-        allow ::1;
-        allow ${values.hosts.ildkule.ipv4};
-        allow ${values.hosts.ildkule.ipv6};
-        deny all;
-      '';
-    in {
-      "/".proxyPass = "http://out-of-your-element";
+    locations =
+      let
+        global = ''
+          allow 127.0.0.1;
+          allow ::1;
+          allow ${values.ipv4-space};
+          allow ${values.ipv6-space};
+          deny all;
+        '';
+        metricsOnly = ''
+          allow 127.0.0.1;
+          allow ::1;
+          allow ${values.hosts.ildkule.ipv4};
+          allow ${values.hosts.ildkule.ipv6};
+          deny all;
+        '';
+      in
+      {
+        "/" = {
+          extraConfig = global;
+          proxyPass = "http://out-of-your-element";
+        };
 
-      "^~ /api/message".return = "403";
+        "^~ /api/message".return = "403";
 
-      "= /metrics" = {
-        proxyPass = "http://out-of-your-element";
-        extraConfig = metricsOnly;
+        "= /metrics" = {
+          proxyPass = "http://out-of-your-element";
+          extraConfig = metricsOnly;
+        };
+        "= /api/stats" = {
+          proxyPass = "http://out-of-your-element";
+          extraConfig = metricsOnly;
+        };
       };
-      "= /api/stats" = {
-        proxyPass = "http://out-of-your-element";
-        extraConfig = metricsOnly;
-      };
-    };
   };
 }
