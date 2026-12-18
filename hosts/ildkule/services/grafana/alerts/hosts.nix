@@ -171,6 +171,19 @@ in
       })
 
       (mkPromAlert {
+        uid = "host-hung-tasks";
+        title = "Host has hung kernel tasks";
+        expr = ''
+          max by (hostname, instance, job) (
+            increase(node_kernel_hung_tasks_total{${nodeJobs}}[15m])
+          )
+        '';
+        for = "0s";
+        subject = "{{ $labels.hostname }}";
+        dashboardUrl = nodeDashboardUrl;
+      })
+
+      (mkPromAlert {
         uid = "host-network-saturated";
         title = "Host network saturated";
         expr = let
