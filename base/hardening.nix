@@ -138,6 +138,8 @@
     (module: "install ${module} ${lib.getExe' pkgs.coreutils "false"}")
     config.boot.blacklistedKernelModules;
 
+  boot.kernelParams = [ "ia32_emulation=0" ];
+
   # security.lockKernelModules = true;
   security.protectKernelImage = true;
 }
