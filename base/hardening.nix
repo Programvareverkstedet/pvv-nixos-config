@@ -140,6 +140,8 @@
 
   boot.kernelParams = [ "ia32_emulation=0" ];
 
+  boot.kernel.sysctl."kernel.yama.ptrace_scope" = 2;
+
   # security.lockKernelModules = true;
   security.protectKernelImage = true;
 }
