@@ -119,6 +119,19 @@
     "snd_pcsp"
     "vivid"
     "vkms"
+
+    # Intel ME
+    "mei"
+    "mei_gsc"
+    "mei_gsc_proxy"
+    "mei_hdcp"
+    "mei_me"
+    "mei_phy"
+    "mei_pxp"
+    "mei_txe"
+    "mei_vsc"
+    "mei_vsc_hw"
+    "mei_wdt"
   ];
 
   boot.extraModprobeConfig = lib.concatMapStringsSep "\n"
