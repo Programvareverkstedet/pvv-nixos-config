@@ -51,13 +51,13 @@
                     };
                   };
                 in { }
-                // (subvolume "/var/lib/gitea" [ "compress=zstd:15" "space_cache=v2" "noatime" ])
-                // (subvolume "/var/lib/gitea-web" [ "compress=zstd:15" "space_cache=v2" "noatime" ])
-                // (subvolume "/var/log" [ "compress=zstd" "noatime" "noexec" "nosuid" "nodev" ]);
+                // (subvolume "/var/lib/gitea" [ "noatime" ])
+                // (subvolume "/var/lib/gitea-web" [ "noatime" ])
+                // (subvolume "/var/log" [ "noatime" "noexec" "nosuid" "nodev" ]);
 
                 # swap.swapfile.size = "4G";
                 mountpoint = "/";
-                mountOptions = [ "relatime" "space_cache=v2" ];
+                mountOptions = [ "relatime" "space_cache=v2" "compress=zstd" ];
               };
             };
           };
