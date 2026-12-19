@@ -26,7 +26,6 @@ in {
       sum by (host, job, server, status) (
         count_over_time(
           ${accessLogs}
-          | json server="server", status="status", remote="remote"
           ${externalOnly}
           ${serverLabel}
           [1m] offset 2m
@@ -38,7 +37,6 @@ in {
       sum by (host, job, server) (
         sum_over_time(
           ${accessLogs}
-          | json server="server", bytes="bytes", remote="remote"
           ${externalOnly}
           ${serverLabel}
           | unwrap bytes | __error__=""
@@ -51,10 +49,9 @@ in {
       sum by (user, status_class) (
         count_over_time(
           {host="temmie", job="httpd-access"}
-          | json user="[\"userweb-user\"]", status="status", remote="remote"
           ${externalOnly}
           | label_format
-              user=`{{ if not (or (eq .status "403") (eq .status "404")) }}{{ .user }}{{ end }}`,
+              user=`{{ if not (or (eq .status "403") (eq .status "404")) }}{{ .userweb_user }}{{ end }}`,
               status_class=`{{ substr 0 1 .status }}xx`
           [1m] offset 2m
         )
