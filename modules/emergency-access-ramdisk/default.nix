@@ -10,6 +10,8 @@ in
 {
   imports = [ ./image.nix ];
 
+  meta.doc = ../../docs/modules/emergency-access-ramdisk.md;
+
   options.services.emergency-access-ramdisk = {
     enable = lib.mkEnableOption "an SSH daemon running from a ramfs, for emergency access";
 
