@@ -48,75 +48,75 @@ in
   # https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#Specifiers
   # %i - instance name (after the @)
   # %d - secrets directory
-  systemd.services."gitea-web-secret-provider@" = {
-    description = "Ensure all repos in %i has an SSH key to push web content";
-    after = [
-      "sops-install-secrets.service"
-      "gitea.service"
-      "network-online.target"
-    ];
-    requires = [
-      "sops-install-secrets.service"
-      "gitea.service"
-      "network-online.target"
-    ];
-    serviceConfig = {
-      Slice = "system-giteaweb.slice";
-      Type = "oneshot";
-      ExecStart = let
-        args = lib.cli.toCommandLineShellGNU { } {
-          org = "%i";
-          token-path = "%d/token";
-          api-url = "${giteaCfg.settings.server.ROOT_URL}api/v1";
-          key-dir = "/var/lib/gitea-web/keys/%i";
-          authorized-keys-path = "/var/lib/gitea-web/authorized_keys.d/%i";
-          rrsync-script = pkgs.writeShellScript "rrsync-chown" ''
-            mkdir -p "$1"
-            ${lib.getExe pkgs.rrsync} -wo "$1"
-            ${pkgs.coreutils}/bin/chown -R gitea-web:gitea-web "$1"
-          '';
-          web-dir = "/var/lib/gitea-web/web";
-        };
-      in "${giteaWebSecretProviderScript} ${args}";
+  # systemd.services."gitea-web-secret-provider@" = {
+  #   description = "Ensure all repos in %i has an SSH key to push web content";
+  #   after = [
+  #     "sops-install-secrets.service"
+  #     "gitea.service"
+  #     "network-online.target"
+  #   ];
+  #   requires = [
+  #     "sops-install-secrets.service"
+  #     "gitea.service"
+  #     "network-online.target"
+  #   ];
+  #   serviceConfig = {
+  #     Slice = "system-giteaweb.slice";
+  #     Type = "oneshot";
+  #     ExecStart = let
+  #       args = lib.cli.toCommandLineShellGNU { } {
+  #         org = "%i";
+  #         token-path = "%d/token";
+  #         api-url = "${giteaCfg.settings.server.ROOT_URL}api/v1";
+  #         key-dir = "/var/lib/gitea-web/keys/%i";
+  #         authorized-keys-path = "/var/lib/gitea-web/authorized_keys.d/%i";
+  #         rrsync-script = pkgs.writeShellScript "rrsync-chown" ''
+  #           mkdir -p "$1"
+  #           ${lib.getExe pkgs.rrsync} -wo "$1"
+  #           ${pkgs.coreutils}/bin/chown -R gitea-web:gitea-web "$1"
+  #         '';
+  #         web-dir = "/var/lib/gitea-web/web";
+  #       };
+  #     in "${giteaWebSecretProviderScript} ${args}";
 
-      User = "gitea-web";
-      Group = "gitea-web";
+  #     User = "gitea-web";
+  #     Group = "gitea-web";
 
-      StateDirectory = "gitea-web";
-      StateDirectoryMode = "0750";
-      LoadCredential = [
-        "token:${config.sops.secrets."gitea/web-secret-provider/token".path}"
-      ];
+  #     StateDirectory = "gitea-web";
+  #     StateDirectoryMode = "0750";
+  #     LoadCredential = [
+  #       "token:${config.sops.secrets."gitea/web-secret-provider/token".path}"
+  #     ];
 
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      PrivateDevices = true;
-      ProtectSystem = true;
-      ProtectHome = true;
-      ProtectControlGroups = true;
-      ProtectKernelModules = true;
-      ProtectKernelTunables = true;
-      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
-      RestrictRealtime = true;
-      RestrictSUIDSGID = true;
-      MemoryDenyWriteExecute = true;
-      LockPersonality = true;
-    };
-  };
+  #     NoNewPrivileges = true;
+  #     PrivateTmp = true;
+  #     PrivateDevices = true;
+  #     ProtectSystem = true;
+  #     ProtectHome = true;
+  #     ProtectControlGroups = true;
+  #     ProtectKernelModules = true;
+  #     ProtectKernelTunables = true;
+  #     RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
+  #     RestrictRealtime = true;
+  #     RestrictSUIDSGID = true;
+  #     MemoryDenyWriteExecute = true;
+  #     LockPersonality = true;
+  #   };
+  # };
 
-  systemd.timers."gitea-web-secret-provider@" = {
-    description = "Ensure all repos in %i has an SSH key to push web content";
-    timerConfig = {
-      RandomizedDelaySec = "1h";
-      Persistent = true;
-      Unit = "gitea-web-secret-provider@%i.service";
-      OnCalendar = "daily";
-    };
-  };
+  # systemd.timers."gitea-web-secret-provider@" = {
+  #   description = "Ensure all repos in %i has an SSH key to push web content";
+  #   timerConfig = {
+  #     RandomizedDelaySec = "1h";
+  #     Persistent = true;
+  #     Unit = "gitea-web-secret-provider@%i.service";
+  #     OnCalendar = "daily";
+  #   };
+  # };
 
-  systemd.targets.timers.wants = map (org: "gitea-web-secret-provider@${org}.timer") organizations;
+  # systemd.targets.timers.wants = map (org: "gitea-web-secret-provider@${org}.timer") organizations;
 
-  services.openssh.authorizedKeysFiles = map (org: "/var/lib/gitea-web/authorized_keys.d/${org}") organizations;
+  # services.openssh.authorizedKeysFiles = map (org: "/var/lib/gitea-web/authorized_keys.d/${org}") organizations;
 
   users.users.nginx.extraGroups = [ "gitea-web" ];
   services.nginx.virtualHosts.${domain} = {
