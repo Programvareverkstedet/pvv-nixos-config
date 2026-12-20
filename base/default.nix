@@ -26,6 +26,7 @@
     ./services/auto-upgrade.nix
     ./services/cadvisor.nix
     ./services/dbus.nix
+    ./services/fail2ban.nix
     ./services/fluent-bit.nix
     ./services/fwupd.nix
     ./services/journald-upload.nix
