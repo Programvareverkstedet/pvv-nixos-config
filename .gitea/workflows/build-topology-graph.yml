@@ -18,7 +18,7 @@ jobs:
       run: nix build .#topology -L
 
     - name: Upload topology graph
-      uses: https://git.pvv.ntnu.no/Projects/rsync-action@v2
+      uses: https://git.pvv.ntnu.no/Projects/rsync-action@v3
       with:
         source: result/*.svg
         quote-source: false
