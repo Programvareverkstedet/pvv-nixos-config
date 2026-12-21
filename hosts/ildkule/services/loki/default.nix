@@ -170,8 +170,6 @@ in {
           allow ::1;
           allow ${values.ipv4-space};
           allow ${values.ipv6-space};
-          allow ${values.ntnu.ipv4-space};
-          allow ${values.ntnu.ipv6-space};
           allow ${values.hosts.ildkule.ipv4};
           allow ${values.hosts.ildkule.ipv6};
           allow ${values.hosts.gluttony.ipv4};
@@ -186,8 +184,6 @@ in {
           allow ::1;
           allow ${values.ipv4-space};
           allow ${values.ipv6-space};
-          allow ${values.ntnu.ipv4-space};
-          allow ${values.ntnu.ipv6-space};
           allow ${values.hosts.ildkule.ipv4};
           allow ${values.hosts.ildkule.ipv6};
           deny all;
