@@ -6,6 +6,7 @@ let
 in {
   imports = [
     ./customization
+    ./egress-firewall.nix
     ./gpg.nix
     ./import-users
     ./nginx.nix
