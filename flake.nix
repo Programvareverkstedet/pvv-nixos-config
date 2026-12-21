@@ -295,11 +295,7 @@
           ];
         };
         gluttony = stableNixosConfig "gluttony" {
-          overlays = [
-            (final: prev: { bluemap = final.callPackage ./packages/bluemap.nix {}; })
-          ];
           modules = [
-            self.nixosModules.bluemap
             self.nixosModules.harmonia
           ];
         };
@@ -357,7 +353,6 @@
           }));
 
     nixosModules = {
-      bluemap = ./modules/bluemap.nix;
       drumknotty = ./modules/drumknotty;
       emergency-access-ramdisk = ./modules/emergency-access-ramdisk;
       gickup = ./modules/gickup;
@@ -410,8 +405,6 @@
             (lib.getAttrs allMachines self.packages.${system});
 
           simplesamlphp = pkgs.callPackage ./packages/simplesamlphp {};
-
-          bluemap = pkgs.callPackage ./packages/bluemap.nix {};
         }
         //
         # Mediawiki extensions

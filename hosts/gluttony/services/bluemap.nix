@@ -1,10 +1,14 @@
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   vanillaSurvival = "/var/lib/bluemap/vanilla_survival_world";
-in {
-  # NOTE: our version of the module gets added in flake.nix
-  disabledModules = [ "services/web-apps/bluemap.nix" ];
-
+in
+{
   sops.secrets."bluemap/ssh-key" = { };
   sops.secrets."bluemap/ssh-known-hosts" = { };
 
@@ -21,12 +25,12 @@ in {
     # Number of cores on gluttony
     coreSettings.render-thread-count = 24;
 
-    maps = let
-      inherit (inputs.minecraft-kartverket.packages.${pkgs.stdenv.hostPlatform.system}) bluemap-export;
-    in {
-      "verden" = {
-        extraHoconMarkersFile = "${bluemap-export}/overworld.hocon";
-        settings = {
+    maps =
+      let
+        inherit (inputs.minecraft-kartverket.packages.${pkgs.stdenv.hostPlatform.system}) bluemap-export;
+      in
+      {
+        "verden" = {
           world = vanillaSurvival;
           dimension = "minecraft:overworld";
           name = "Verden";
@@ -38,10 +42,7 @@ in {
           ambient-light = 0.1;
           cave-detection-ocean-floor = -5;
         };
-      };
-      "underverden" = {
-        extraHoconMarkersFile = "${bluemap-export}/nether.hocon";
-        settings = {
+        "underverden" = {
           world = vanillaSurvival;
           dimension = "minecraft:the_nether";
           name = "Underverden";
@@ -57,14 +58,8 @@ in {
           remove-caves-below-y = -10000;
           cave-detection-ocean-floor = -5;
           cave-detection-uses-block-light = true;
-          render-mask = [{
-            max-y = 90;
-          }];
         };
-      };
-      "enden" = {
-        extraHoconMarkersFile = "${bluemap-export}/the-end.hocon";
-        settings = {
+        "enden" = {
           world = vanillaSurvival;
           dimension = "minecraft:the_end";
           name = "Enden";
@@ -81,7 +76,6 @@ in {
           cave-detection-ocean-floor = -5;
         };
       };
-    };
   };
 
   systemd.services."render-bluemap-maps" = {
@@ -96,26 +90,30 @@ in {
 
     serviceConfig = {
       StateDirectory = [ "bluemap/world" ];
-      ExecStartPre = let
-        rsyncArgs = lib.cli.toCommandLineShellGNU { } {
-          archive = true;
-          compress = true;
-          verbose = true;
-          no-owner = true;
-          no-group = true;
-          rsh = "${pkgs.openssh}/bin/ssh -o UserKnownHostsFile=%d/ssh-known-hosts -i %d/sshkey";
-        };
-      in "${lib.getExe pkgs.rsync} ${rsyncArgs} root@innovation.pvv.ntnu.no:. ${vanillaSurvival}";
-      ExecStartPost = let
-        rsyncArgs = lib.cli.toCommandLineShellGNU { } {
-          archive = true;
-          compress = true;
-          verbose = true;
-          no-owner = true;
-          no-group = true;
-          rsh = "${pkgs.openssh}/bin/ssh -o UserKnownHostsFile=%d/ssh-known-hosts -i %d/sshkey";
-        };
-      in "${lib.getExe pkgs.rsync} ${rsyncArgs} --groupmap=root:nginx ${config.services.bluemap.webRoot}/ root@bekkalokk.pvv.ntnu.no:.";
+      ExecStartPre =
+        let
+          rsyncArgs = lib.cli.toCommandLineShellGNU { } {
+            archive = true;
+            compress = true;
+            verbose = true;
+            no-owner = true;
+            no-group = true;
+            rsh = "${pkgs.openssh}/bin/ssh -o UserKnownHostsFile=%d/ssh-known-hosts -i %d/sshkey";
+          };
+        in
+        "${lib.getExe pkgs.rsync} ${rsyncArgs} root@innovation.pvv.ntnu.no:. ${vanillaSurvival}";
+      ExecStartPost =
+        let
+          rsyncArgs = lib.cli.toCommandLineShellGNU { } {
+            archive = true;
+            compress = true;
+            verbose = true;
+            no-owner = true;
+            no-group = true;
+            rsh = "${pkgs.openssh}/bin/ssh -o UserKnownHostsFile=%d/ssh-known-hosts -i %d/sshkey";
+          };
+        in
+        "${lib.getExe pkgs.rsync} ${rsyncArgs} --groupmap=root:nginx ${config.services.bluemap.webRoot}/ root@bekkalokk.pvv.ntnu.no:.";
       LoadCredential = [
         "sshkey:${config.sops.secrets."bluemap/ssh-key".path}"
         "ssh-known-hosts:${config.sops.secrets."bluemap/ssh-known-hosts".path}"
