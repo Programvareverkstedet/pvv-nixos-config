@@ -142,6 +142,13 @@ in {
 
   services.nginx.virtualHosts.${cfg.domainName} = {
     locations = {
+      "^~ /static/gallery".extraConfig = ''
+        disable_symlinks on from=$document_root;
+      '';
+      "^~ /static/slideshow".extraConfig = ''
+        disable_symlinks on from=$document_root;
+      '';
+
       # Proxy home directories
       "^~ /~" = {
         extraConfig = ''

@@ -122,6 +122,9 @@ in
   services.nginx.virtualHosts.${domain} = {
     enableACME = true;
     root = "/var/lib/gitea-web/web";
+    extraConfig = ''
+      disable_symlinks on from=$document_root;
+    '';
   };
 
   environment.robots-txt."gitea-web" = {

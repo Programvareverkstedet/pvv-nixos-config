@@ -304,6 +304,10 @@ in {
   services.nginx.virtualHosts."wiki.pvv.ntnu.no" = lib.mkIf cfg.enable {
     enableACME = true;
     locations =  {
+      "/w/images/".extraConfig = ''
+        disable_symlinks on from=$document_root;
+      '';
+
       "= /wiki/Main_Page" = lib.mkForce {
         return = "301 /wiki/Programvareverkstedet";
       };

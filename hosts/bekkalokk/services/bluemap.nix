@@ -11,6 +11,8 @@ in {
       # Enabling QUIC 0-RTT
       ssl_early_data on;
       quic_retry on;
+
+      disable_symlinks on from=$document_root;
     '';
     root = webExport;
     locations = {
