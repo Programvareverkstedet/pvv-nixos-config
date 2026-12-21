@@ -55,6 +55,9 @@ in {
     grzegorz-webui-websocket.servers."${grgw.listenAddr}:${toString grgw.listenWebsocketPort}" = { };
   };
 
+  # NOTE: We keep grzegorz open to NTNU, so people don't need to switch
+  #       back and forth between PVV-lokal and eduroam just to be able to
+  #       use the webui.
   services.nginx.virtualHosts = {
     ${config.networking.fqdn} = {
       enableACME = true;

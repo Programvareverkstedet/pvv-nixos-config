@@ -83,10 +83,13 @@ in
       #       before the `deny all` takes effect. Don't trust the order of directives as stated.
       #       Also note that the `deny all` is technically never reached because `auth_request`
       #       returns 401/403 before `deny all` becomes relevant.
+      #
+      #       NTNU IP ranges are exempt from the auth check, and will not be rate limited.
+      #       These IPs haven't really caused any problems in the past either way.
       unauthenticatedFallback = fallback: ''
         satisfy any;
         ${values.pvv.nginxAllowFilter}
-        ${values.ntnu.ntnunet.nginxAllowFilter}
+        ${values.ntnu.all.nginxAllowFilter}
         deny all;
 
         auth_request /_gitea_is_authenticated;

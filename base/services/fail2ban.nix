@@ -5,6 +5,9 @@
 
     maxretry = 5;
 
+    # Ignoring NTNU IPs here, unlikely to be malicious most of the time.
+    #
+    # Try to keep this list in sync with salt.
     ignoreIP =
        values.ntnu.ntnunet.ipv4
     ++ values.ntnu.ntnunet.ipv6
