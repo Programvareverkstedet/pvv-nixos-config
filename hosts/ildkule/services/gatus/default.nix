@@ -108,7 +108,7 @@ in
         (mkMachine "buskerud")
         (mkMachine "buttercup")
         (mkMachine "demiurgen")
-        (mkMachine "homeassistant")
+        (mkMachine "homer")
         (mkMachine "innovation")
         (mkMachine "isvegg")
         (mkMachine "knutsen")
@@ -159,7 +159,7 @@ in
             "[BODY].status == ok"
           ];
         })
-        (mkWebsite "Home Assistant" "https://homeassistant.pvv.ntnu.no:8123/auth/providers" // {
+        (mkWebsite "Home Assistant" "https://homeassistant.pvv.ntnu.no/auth/providers" // {
           conditions = [
             "[STATUS] == 200"
             "len([BODY].providers) > 0"
