@@ -8,6 +8,7 @@
 
     ./services/alps.nix
     ./services/bluemap.nix
+    ./services/homeassistant.nix
     # ./services/radicale.nix
     ./services/rustical.nix
     ./services/idp-simplesamlphp
