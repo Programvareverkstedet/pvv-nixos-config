@@ -58,6 +58,8 @@
       '';
 
       appendHttpConfig = ''
+        disable_symlinks if_not_owner from=$document_root;
+
         map $https $alt_svc_h3 {
           on 'h3=":$server_port"; ma=86400';
           default "";
