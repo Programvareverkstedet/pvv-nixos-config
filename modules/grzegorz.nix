@@ -67,8 +67,7 @@ in {
         allow ${values.ipv4-space};
         allow ${values.ipv6-space};
         # ntnu
-        allow ${values.ntnu.ipv4-space};
-        allow ${values.ntnu.ipv6-space};
+        ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';
 
@@ -91,8 +90,7 @@ in {
           allow ${values.ipv4-space};
           allow ${values.ipv6-space};
           # ntnu
-          allow ${values.ntnu.ipv4-space};
-          allow ${values.ntnu.ipv6-space};
+          ${values.ntnu.ntnunet.nginxAllowFilter}
           # monitoring
           allow ${values.hosts.ildkule.ipv4};
           allow ${values.hosts.ildkule.ipv6};
@@ -111,8 +109,7 @@ in {
         allow ${values.ipv4-space};
         allow ${values.ipv6-space};
         # ntnu
-        allow ${values.ntnu.ipv4-space};
-        allow ${values.ntnu.ipv6-space};
+        ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';
 
@@ -133,8 +130,7 @@ in {
         allow ${values.ipv4-space};
         allow ${values.ipv6-space};
         # ntnu
-        allow ${values.ntnu.ipv4-space};
-        allow ${values.ntnu.ipv6-space};
+        ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';
 

@@ -87,8 +87,7 @@ in
         satisfy any;
         allow ${values.ipv4-space};
         allow ${values.ipv6-space};
-        allow ${values.ntnu.ipv4-space};
-        allow ${values.ntnu.ipv6-space};
+        ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
 
         auth_request /_gitea_is_authenticated;

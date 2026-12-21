@@ -173,11 +173,9 @@ in {
         "2001:db8::/32"
         "ff00::/8"
         "fec0::/10"
-
-        # NTNU
-        values.ntnu.ipv4-space
-        values.ntnu.ipv6-space
-      ];
+      ]
+      ++ values.ntnu.all.ipv4
+      ++ values.ntnu.all.ipv6;
     };
   };
 

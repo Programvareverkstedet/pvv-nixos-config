@@ -31,8 +31,8 @@ in {
 
   networks.ntnu = {
     name = "NTNU";
-    cidrv4 = values.ntnu.ipv4-space;
-    cidrv6 = values.ntnu.ipv6-space;
+    cidrv4 = lib.head values.ntnu.ntnunet.ipv4;
+    cidrv6 = lib.head values.ntnu.ntnunet.ipv6;
   };
 
   networks.ntnu-guest = {

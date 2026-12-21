@@ -4,9 +4,38 @@ let
   ntnu-ipv6 = suffix: "2001:700:300:${toString suffix}";
   pvv-ipv4 = suffix: ntnu-ipv4 "210.${toString suffix}";
   pvv-ipv6 = suffix: ntnu-ipv6 "1900::${toString suffix}";
+
+  mkNginxFilterable = name: space: space // {
+    nginxAllowFilter = "# ${name}\n" + builtins.concatStringsSep "" (map (range: "allow ${range};\n") (space.ipv4 ++ space.ipv6));
+  };
 in rec {
-  ntnu.ipv4-space = ntnu-ipv4 "0.0/16"; # https://ipinfo.io/ips/129.241.0.0/16
-  ntnu.ipv6-space = ntnu-ipv6 ":/48"; # https://ipinfo.io/2001:700:300::
+  ntnu = {
+    stackit = mkNginxFilterable "NTNU StackIT" {
+      ipv4 = [ (ntnu-ipv4 "100.0/24") ];
+      ipv6 = [ "2001:700:305::/48" ];
+    };
+
+    # NTNUNET, Trondheim
+    ntnunet = mkNginxFilterable "NTNUNET, Trondheim" {
+      ipv4 = [
+        (ntnu-ipv4 "0.0/16")
+        # Various WLAN DHCP pools
+        "78.91.0.0/18"
+        "78.91.64.0/20"
+        "78.91.80.0/22"
+      ];
+      ipv6 = [ (ntnu-ipv6 ":/44") ];
+    };
+
+    all = mkNginxFilterable "NTNU, all campuses" {
+      ipv4 = ntnu.ntnunet.ipv4;
+      ipv6 = ntnu.ntnunet.ipv6 ++ [
+        "2001:700:b00::/48" # HIST-NETT, Trondheim
+        "2001:700:1d00::/47" # HIG-nett, Gjøvik
+        "2001:700:1200::/48" # HIALS, Ålesund
+      ];
+    };
+  };
 
   ipv4-space = pvv-ipv4 "128/25";
   ipv6-space = pvv-ipv6 "/64";
