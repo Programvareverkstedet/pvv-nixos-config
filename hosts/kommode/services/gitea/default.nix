@@ -186,6 +186,9 @@ in {
     };
   };
 
+  users.users.gitea.uid = 991;
+  users.users.gitea-web.uid = 990;
+
   environment.systemPackages = [ cfg.package ];
 
   systemd.services.gitea = lib.mkIf cfg.enable {
