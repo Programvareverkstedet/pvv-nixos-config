@@ -197,6 +197,7 @@
                 inputs.sops-nix.nixosModules.sops
                 inputs.roowho2.nixosModules.default
                 self.nixosModules.emergency-access-ramdisk
+                self.nixosModules.firewall-egress
                 self.nixosModules.python-http-handlers
                 self.nixosModules.rsync-pull-targets
               ])
@@ -360,6 +361,7 @@
       bluemap = ./modules/bluemap.nix;
       drumknotty = ./modules/drumknotty;
       emergency-access-ramdisk = ./modules/emergency-access-ramdisk;
+      firewall-egress = ./modules/firewall-egress;
       gickup = ./modules/gickup;
       harmonia = ./modules/harmonia.nix;
       hugepages = ./modules/hugepages.nix;
