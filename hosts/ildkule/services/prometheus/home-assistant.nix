@@ -11,7 +11,7 @@
     scrape_interval = "60s";
     authorization.credentials_file = config.sops.secrets."keys/home-assistant/prometheus_token".path;
     static_configs = [{
-      targets = [ "homeassistant.pvv.ntnu.no:8123" ];
+      targets = [ "homeassistant.pvv.ntnu.no" ];
       labels.hostname = "homeassistant";
     }];
   }];

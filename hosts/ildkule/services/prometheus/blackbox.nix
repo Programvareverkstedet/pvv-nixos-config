@@ -17,7 +17,7 @@ let
     "buttercup"
     "demiurgen"
     "dvask"
-    "homeassistant"
+    "homer"
     "innovation"
     "isvegg"
     "kana"
@@ -39,10 +39,6 @@ let
   };
 
   extraCertTargets = {
-    homeassistant = [
-      "homeassistant.pvv.ntnu.no:8123"
-    ];
-
     isvegg = [
       "isvegg.pvv.ntnu.no:443"
     ];
@@ -55,11 +51,7 @@ let
     ];
   };
 
-  extraHttpsTargets = {
-    homeassistant = [
-      "homeassistant.pvv.ntnu.no:8123"
-    ];
-  };
+  extraHttpsTargets = { };
 
   # Hosts that don't respond 200 on /
   httpsIgnoredVhosts = [
