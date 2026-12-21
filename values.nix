@@ -158,6 +158,10 @@ in rec {
       ipv4 = pvv-ipv4 228;
       ipv6 = pvv-ipv6 228;
     };
+    homer = {
+      ipv4 = pvv-ipv4 229;
+      ipv6 = pvv-ipv6 "4:229";
+    };
   };
 
   defaultNetworkConfig = {
