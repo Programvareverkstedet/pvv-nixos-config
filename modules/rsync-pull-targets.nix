@@ -154,6 +154,11 @@ in
       }))
     ];
 
+    services.openssh.allowedSystemUsers = lib.pipe cfg.locations [
+      (lib.filterAttrs (_: value: value.enable))
+      (lib.mapAttrsToList (_: location: location.user))
+      lib.unique
+    ];
     users.users = lib.pipe cfg.locations [
       (lib.filterAttrs (_: value: value.enable))
 
