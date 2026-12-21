@@ -12,7 +12,7 @@ let
     name
   , commit
   , hash
-  , tracking-branch ? "REL1_45"
+  , tracking-branch ? "REL1_46"
   , kebab-name ? kebab-case-name name
   , fetchgit ? pkgs.fetchgit
   }:
@@ -33,73 +33,73 @@ in
 lib.mergeAttrsList [
   (mw-ext {
     name = "CodeEditor";
-    commit = "af7e82f24ba4b68393712fece6f1b5fa4bb049ec";
-    hash = "sha256-XT8E4O6MEZYHSs6Q+A/dfYaUvJ4kY13Kd/cq30dA5NA=";
+    commit = "e7e1b98f72609d580acc64819a512fdc5cec6fa5";
+    hash = "sha256-Q8/6q7kvdKJPxoPVK8PiKt0SZBQ4yEF1mCNI2jFU0gY=";
   })
   (mw-ext {
     name = "CodeMirror";
-    commit = "7ab826eff8c4097589a3199c40c507717af23234";
-    hash = "sha256-kMIyGW9J4OSGSetByel7hEGgxPRJmQ53it6ndpYA/Hs=";
+    commit = "fd920f47754534f318b7f4b8c1a22fa012be290f";
+    hash = "sha256-DYHrlmXaRHDWS83dMpwSz6dsIPlVLAYcjQ0vs9v77os=";
   })
   (mw-ext {
     name = "DeleteBatch";
-    commit = "b5920283cfe78b86a63a1037a81651c58ce764da";
-    hash = "sha256-LwuVX2s5Q4uc6o7hlTjFzRTwvSCwTk74gBpX0HoLDMA=";
+    commit = "77a9801f821da2c6781c42d6ac529baa65b37d39";
+    hash = "sha256-VmSF8lkLmOHyuGJhczoc6z1F4jfDrQZo6pbc2uW8sbc=";
   })
   (mw-ext {
     name = "PdfHandler";
-    commit = "dc1a3ca04ac6ec7d7de7ce5355803510508a2575";
-    hash = "sha256-ltAQZtfTMMLRPATA7rclSNW8Yz4ctGc30CxlL3SRBWU=";
+    commit = "249172293865ee27f5d1ff92306da07f6b6f2b69";
+    hash = "sha256-21iZjQluMxolDPM3CeFlYILXcNxlSvYGy4ATrmR5zlo=";
   })
   (mw-ext {
     name = "PluggableAuth";
-    commit = "4b57a23e32d72bd3f74184ff2734aa483a5b0c63";
-    hash = "sha256-ZGw0Wgz0Sg04YDcOzkOGywmfQ6s6Ex17QbjmUDO1D8c=";
+    commit = "db5d47ca22a85eac795ee11791cbdf5a7922c0bf";
+    hash = "sha256-5+rGdIPLnooOJ2HZ7XnUpr2Ejfjuxw93h7U0Xc1OAVY=";
   })
   (mw-ext {
     name = "Popups";
-    commit = "f74a8639f57232898978d9f3792293eb2d370e40";
-    hash = "sha256-uunUtN3M/ksW/kcbeIzDVTdb1P/PHTeTwaTsvspMLko=";
+    commit = "b94a179c69be0308cbf92435f67147410d28a9a5";
+    hash = "sha256-jfVqn1smNXiNR+c3m7FlPkrn3xQ230I/nTS7EdPE9DI=";
   })
   (mw-ext {
     name = "Scribunto";
-    commit = "35c85c96167922adc98e62dd6573789d906dd7d7";
-    hash = "sha256-FEWADJW53cDOlLseM62VL66PENv/jNnwuCMo2Pb02ek=";
+    commit = "a9fb866032d6d39176370a225e0ef726e4df43a9";
+    hash = "sha256-WbzCtK2I6+ePu0swhDglbK1FyBazIK7QIN2JjFSAFFA=";
   })
   (mw-ext {
     name = "SimpleSAMLphp";
     kebab-name = "simple-saml-php";
-    commit = "70778bb02f972abbb51e6ba3e0f6545b00dcab00";
-    hash = "sha256-wfmFJKy+ih84qFM9DVcCQFAZBx45s7Hl0lRnseMPhGY=";
+    commit = "1d575cefba23aed3c4981c068eca795a411b5120";
+    hash = "sha256-VkhVpcvtE7UcJVftl5NPh23XfgbkG43B5Z5Gb87+9TE=";
   })
   (mw-ext {
     name = "TemplateData";
-    commit = "cca3b3430067f2161bf65de822f70dd38fe07bba";
-    hash = "sha256-OxLwiF8FlWizkpDF9GXYfjehKtrltX8ihiCE+fNJpgw=";
+    commit = "43df6e946343b6fb1937915b6348c70b394fab3d";
+    hash = "sha256-7mw9JTv/xwMh6ntAkyO7meri6tEoDgAX0uvl/cX/70c=";
   })
   (mw-ext {
     name = "TemplateStyles";
-    commit = "101a159dd0190759a16551a86800144c18b6ff5c";
-    hash = "sha256-IGQQVAx8/76ivHq9b97ec1AlFoqbRl7uhXhwoFimsG4=";
+    commit = "3619301b9a73dfe1563cfbf8d1d800390f19c9da";
+    hash = "sha256-u6INmPmDEtBM5aC4zw+3za08m/wHOocG4qgwQQdA+Bo=";
   })
   (mw-ext {
     name = "TemplateSandbox";
-    commit = "e9bef0d00a5cacfe2519cca1315a51a7f4aca08e";
-    hash = "sha256-o5qyhc04kwrSzea6GG3bLubGMYhlIMIpA0kfArlP8z0=";
+    commit = "7615d38ee540b318c75b81471f522608587641c3";
+    hash = "sha256-U8wEX2ycQUQjaspt1vkI7734zpy+7GkClgDNQHedae0=";
   })
   (mw-ext {
     name = "UserMerge";
-    commit = "6c0d105e07538c34bfde989bd26fa1945f8d1b79";
-    hash = "sha256-w058Ihk0I98hIG1tkVJGy1bzbv7XXyUksGexXgCN540=";
+    commit = "fef4c7f42879b5412e9081ad4a6c0365631d68e6";
+    hash = "sha256-YUucl9S9CnExJ6YiJ8j0Dw/VdajGw8NNXtPPYUj90VI=";
   })
   (mw-ext {
     name = "VisualEditor";
-    commit = "8d8c6d7f179a5f799e1fa8cba207d81f58f722d2";
-    hash = "sha256-wbYHXi2vD521EMzUl7ttinG4YdLv/DwYvVUew7dka0g=";
+    commit = "5fc6bfbdc0baf7e18c945b780a52d06fc4d09cba";
+    hash = "sha256-rD+LjAMRJjV/f/HyRIJsvR7Lsy4Ga91dqMNhEPnLFis=";
   })
   (mw-ext {
     name = "WikiEditor";
-    commit = "f53000f0499858fe74e4f5008b2f5e467d9d9382";
-    hash = "sha256-+HTXZEVCwMD8z6c1kCZA3k686HzNd30pJljzRvf+gMg=";
+    commit = "796efeafce1c684b880fa102ebfaa35dca78c741";
+    hash = "sha256-YB+/Ha35KkU+DWhG7lvq3zCz42rn6jF1HPjC+gv9Hjg=";
   })
 ]
