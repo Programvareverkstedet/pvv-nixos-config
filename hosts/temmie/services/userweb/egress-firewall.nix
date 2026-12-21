@@ -1,7 +1,7 @@
 { config, values, ... }:
 let
   uid = toString config.users.users.wwwrun.uid;
-  inherit (values.hosts) bekkalokk microbel ildkule gluttony;
+  inherit (values.hosts) bekkalokk microbel;
   inherit (values.services) mysql postgres;
 in
 {
@@ -11,13 +11,13 @@ in
       set pvv-ipv4 {
         type ipv4_addr
         flags interval
-        elements = { ${values.ipv4-space}, ${ildkule.ipv4}, ${gluttony.ipv4} }
+        elements = { ${builtins.concatStringsSep ", " values.pvv.ipv4} }
       }
 
       set pvv-ipv6 {
         type ipv6_addr
         flags interval
-        elements = { ${values.ipv6-space}, ${ildkule.ipv6}, ${gluttony.ipv6} }
+        elements = { ${builtins.concatStringsSep ", " values.pvv.ipv6} }
       }
 
       chain output {

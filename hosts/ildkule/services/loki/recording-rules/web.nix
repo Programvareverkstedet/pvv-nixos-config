@@ -1,13 +1,6 @@
 { lib, values, ... }:
 let
-  externalOnly = lib.concatMapStringsSep " " (range: ''| remote != ip("${range}")'') [
-    values.ipv4-space
-    values.ipv6-space
-    values.hosts.ildkule.ipv4
-    values.hosts.ildkule.ipv6
-    values.hosts.gluttony.ipv4
-    values.hosts.gluttony.ipv6
-  ];
+  externalOnly = lib.concatMapStringsSep " " (range: ''| remote != ip("${range}")'') (values.pvv.ipv4 ++ values.pvv.ipv6);
 
   accessLogs = ''{job=~"nginx-access|apache-list.pvv.org-access"}'';
   serverLabel = ''

@@ -154,8 +154,7 @@ in
         global = ''
           allow 127.0.0.1;
           allow ::1;
-          allow ${values.ipv4-space};
-          allow ${values.ipv6-space};
+          ${values.pvv.nginxAllowFilter}
           deny all;
         '';
         metricsOnly = ''

@@ -31,10 +31,7 @@
         extraConfig = ''
           allow 127.0.0.1;
           allow ::1;
-          allow ${values.ipv4-space};
-          allow ${values.ipv6-space};
-          allow ${values.hosts.ildkule.ipv4}/32;
-          allow ${values.hosts.ildkule.ipv6}/128;
+          ${values.pvv.nginxAllowFilter}
           deny all;
         '';
       };

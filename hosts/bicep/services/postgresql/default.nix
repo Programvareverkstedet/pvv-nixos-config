@@ -7,12 +7,7 @@ let
   # NOTE: `SHOW shared_memory_size` -> 8477MB, seems to need some extra overhead.
   sharedMemoryOverheadMB = 300;
 
-  allowedRemoteRanges = [
-    values.ipv4-space
-    values.ipv6-space
-    "${values.hosts.ildkule.ipv4}/32"
-    "${values.hosts.ildkule.ipv6}/128"
-  ];
+  allowedRemoteRanges = values.pvv.ipv4 ++ values.pvv.ipv6;
 in
 {
   imports = [

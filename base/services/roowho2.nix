@@ -4,9 +4,6 @@
 
   systemd.sockets.roowho2-rwhod.socketConfig = {
     IPAddressDeny = "any";
-    IPAddressAllow = [
-      "127.0.0.1"
-      values.ipv4-space
-    ];
+    IPAddressAllow = [ "127.0.0.1" ] ++ values.pvv.ipv4;
   };
 }

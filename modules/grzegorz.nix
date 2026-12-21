@@ -63,10 +63,7 @@ in {
         "${machine}.pvv.org"
       ];
       extraConfig = ''
-        # pvv
-        allow ${values.ipv4-space};
-        allow ${values.ipv6-space};
-        # ntnu
+        ${values.pvv.nginxAllowFilter}
         ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';
@@ -86,14 +83,8 @@ in {
         proxyPass = "http://greg-ng";
         recommendedProxySettings = true;
         extraConfig = ''
-          # pvv
-          allow ${values.ipv4-space};
-          allow ${values.ipv6-space};
-          # ntnu
+          ${values.pvv.nginxAllowFilter}
           ${values.ntnu.ntnunet.nginxAllowFilter}
-          # monitoring
-          allow ${values.hosts.ildkule.ipv4};
-          allow ${values.hosts.ildkule.ipv6};
           deny all;
         '';
       };
@@ -105,10 +96,7 @@ in {
         "${machine}-backend.pvv.org"
       ];
       extraConfig = ''
-        # pvv
-        allow ${values.ipv4-space};
-        allow ${values.ipv6-space};
-        # ntnu
+        ${values.pvv.nginxAllowFilter}
         ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';
@@ -126,10 +114,7 @@ in {
         "${machine}-old.pvv.org"
       ];
       extraConfig = ''
-        # pvv
-        allow ${values.ipv4-space};
-        allow ${values.ipv6-space};
-        # ntnu
+        ${values.pvv.nginxAllowFilter}
         ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
       '';

@@ -168,12 +168,7 @@ in {
         extraConfig = ''
           allow 127.0.0.1;
           allow ::1;
-          allow ${values.ipv4-space};
-          allow ${values.ipv6-space};
-          allow ${values.hosts.ildkule.ipv4};
-          allow ${values.hosts.ildkule.ipv6};
-          allow ${values.hosts.gluttony.ipv4};
-          allow ${values.hosts.gluttony.ipv6};
+          ${values.pvv.nginxAllowFilter}
           deny all;
         '';
       };
@@ -182,10 +177,7 @@ in {
         extraConfig = ''
           allow 127.0.0.1;
           allow ::1;
-          allow ${values.ipv4-space};
-          allow ${values.ipv6-space};
-          allow ${values.hosts.ildkule.ipv4};
-          allow ${values.hosts.ildkule.ipv6};
+          ${values.pvv.nginxAllowFilter}
           deny all;
         '';
       };

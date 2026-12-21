@@ -94,12 +94,7 @@ in
       LogsDirectory = "mysql";
 
       IPAddressDeny = "any";
-      IPAddressAllow = [
-        values.ipv4-space
-        values.ipv6-space
-        values.hosts.ildkule.ipv4
-        values.hosts.ildkule.ipv6
-      ];
+      IPAddressAllow = values.pvv.ipv4 ++ values.pvv.ipv6;
     };
   };
 

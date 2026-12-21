@@ -16,8 +16,8 @@ in {
 
   networks.pvv = {
     name = "PVV Network";
-    cidrv4 = values.ipv4-space;
-    cidrv6 = values.ipv6-space;
+    cidrv4 = lib.head values.pvv.ipv4;
+    cidrv6 = lib.head values.pvv.ipv6;
   };
 
   networks.site-vpn = {

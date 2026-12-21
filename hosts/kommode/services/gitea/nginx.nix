@@ -85,8 +85,7 @@ in
       #       returns 401/403 before `deny all` becomes relevant.
       unauthenticatedFallback = fallback: ''
         satisfy any;
-        allow ${values.ipv4-space};
-        allow ${values.ipv6-space};
+        ${values.pvv.nginxAllowFilter}
         ${values.ntnu.ntnunet.nginxAllowFilter}
         deny all;
 

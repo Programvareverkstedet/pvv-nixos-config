@@ -37,8 +37,18 @@ in rec {
     };
   };
 
-  ipv4-space = pvv-ipv4 "128/25";
-  ipv6-space = pvv-ipv6 "/64";
+  pvv = mkNginxFilterable "PVV" {
+    ipv4 = [
+      (pvv-ipv4 "128/25")
+      "${hosts.ildkule.ipv4}/32"
+      "${hosts.gluttony.ipv4}/32"
+    ];
+    ipv6 = [
+      (pvv-ipv6 "/64")
+      "${hosts.ildkule.ipv6}/128"
+      "${hosts.gluttony.ipv6}/128"
+    ];
+  };
 
   services = {
     matrix = {
