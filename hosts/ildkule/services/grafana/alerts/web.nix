@@ -51,18 +51,15 @@ let
     (mkPromAlert {
       uid = "web-${slug}-phpfpm-saturated";
       title = "${name} php-fpm pool saturated";
-      expr = let
-        selector = ''job="phpfpm", pool="${pool}"'';
-      in ''
+      expr = ''
         max by (hostname, pool) (
-          ${scrapeTimedOut selector}
-            or (increase(phpfpm_max_children_reached{${selector}}[5m]) > bool 0)
+          quantile_over_time(0.5, scrape_duration_seconds{job="phpfpm", pool="${pool}"}[2m]) >= bool 1
         )
           unless on () (${anyDown vhosts})
       '';
       threshold = { type = "gt"; params = [ 0 ]; };
       subject = "${pool} on {{ $labels.hostname }}";
-      summary = "All ${pool} workers busy for 5 minutes.";
+      summary = "Most ${pool} status requests waited >1s to be handled for 5 minutes.";
     })
   ];
 in
