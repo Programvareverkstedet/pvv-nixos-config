@@ -15,6 +15,7 @@ def parse_args():
     parser.add_argument("--authorized-keys-path", metavar='PATH', type=Path, help="The path to the resulting authorized_keys file", default="/etc/ssh/authorized_keys.d/gitea-web-secret-provider")
     parser.add_argument("--rrsync-script", metavar='PATH', type=Path, help="The path to a rrsync script, taking the destination path as its single argument")
     parser.add_argument("--web-dir", metavar='PATH', type=Path, help="The directory to sync the repositories to", default="/var/www")
+    parser.add_argument("--ssh-from", metavar='ADDRS', type=str, help="Comma-separated sshd `from=` addrs the keys may be used from")
     parser.add_argument("--force", action="store_true", help="Overwrite existing keys")
     return parser.parse_args()
 
@@ -93,7 +94,8 @@ def generate_authorized_keys(args: argparse.Namespace, repo_public_keys: list[tu
     lines = []
     for repo, public_key in repo_public_keys:
         command = f"{args.rrsync_script} {args.web_dir}/{args.org}/{repo}"
-        lines.append(f'command="{command}",{SSH_OPTS} {public_key}')
+        from_opt = f'from="{args.ssh_from}",' if args.ssh_from else ""
+        lines.append(f'{from_opt}command="{command}",{SSH_OPTS} {public_key}')
 
     with open(args.authorized_keys_path, "w") as f:
         f.writelines(lines)

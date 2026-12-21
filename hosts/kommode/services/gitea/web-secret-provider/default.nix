@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, values, ... }:
 let
   organizations = [
     "Drift"
@@ -10,6 +10,10 @@ let
   domain = "pages.pvv.ntnu.no";
 
   giteaCfg = config.services.gitea;
+
+  ciRunnerAddresses = lib.concatMap
+    (host: with values.hosts.${host}; [ ipv4 ipv6 ])
+    [ "lupine-1" "lupine-2" "lupine-3" "lupine-4" "lupine-5" ];
 
   giteaWebSecretProviderScript = pkgs.writers.writePython3 "gitea-web-secret-provider" {
     libraries = with pkgs.python3Packages; [ requests ];
@@ -74,6 +78,7 @@ in
             ${pkgs.coreutils}/bin/chown -R gitea-web:gitea-web "$1"
           '';
           web-dir = "/var/lib/gitea-web/web";
+          ssh-from = lib.concatStringsSep "," ciRunnerAddresses;
         };
       in "${giteaWebSecretProviderScript} ${args}";
 
