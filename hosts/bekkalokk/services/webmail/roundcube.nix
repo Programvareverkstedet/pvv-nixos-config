@@ -2,16 +2,17 @@
 let
   cfg = config.services.roundcube;
   domain = "webmail.pvv.ntnu.no";
+  user = "roundcube";
 in
 {
   sops.secrets."roundcube/postgres_password" = {
-    owner = "nginx";
-    group = "nginx";
+    owner = user;
+    group = user;
     restartUnits = [ "phpfpm-roundcube.service" ];
   };
   sops.secrets."roundcube/des_key" = {
-    owner = "nginx";
-    group = "nginx";
+    owner = user;
+    group = user;
     restartUnits = [ "phpfpm-roundcube.service" ];
   };
 
@@ -68,15 +69,27 @@ in
     '';
   };
 
-  services.phpfpm.pools.roundcube.settings = {
-    "pm.max_children" = 8;
-    "pm.max_spare_servers" = 4;
+  users.users.${user} = {
+    group = user;
+    isSystemUser = true;
+  };
+  users.groups.${user} = { };
+
+  services.phpfpm.pools.roundcube = {
+    user = lib.mkForce user;
+    group = user;
+    settings = {
+      "pm.max_children" = 8;
+      "pm.max_spare_servers" = 4;
+    };
   };
 
   systemd.services."phpfpm-roundcube" = {
     after = [ "sops-install-secrets.service" ];
     requires = [ "sops-install-secrets.service" ];
   };
+
+  systemd.services.roundcube-setup.serviceConfig.User = lib.mkForce user;
 
   # TODO: move this back to `webmail.pvv.ntnu.no/roundcube` subpath
 
