@@ -11,6 +11,9 @@ let
 
   giteaCfg = config.services.gitea;
 
+  webDir = "/var/lib/gitea-web/web";
+  authorizedKeysDir = "/var/lib/gitea-web-authorized-keys";
+
   ciRunnerAddresses = lib.concatMap
     (host: with values.hosts.${host}; [ ipv4 ipv6 ])
     [ "lupine-1" "lupine-2" "lupine-3" "lupine-4" "lupine-5" ];
@@ -35,6 +38,12 @@ in
     group = "gitea-web";
     isSystemUser = true;
     useDefaultShell = true;
+  };
+
+  users.groups."gitea-web-secret-provider" = { };
+  users.users."gitea-web-secret-provider" = {
+    group = "gitea-web-secret-provider";
+    isSystemUser = true;
   };
 
   sops.secrets."gitea/web-secret-provider/token" = {
@@ -70,27 +79,28 @@ in
           org = "%i";
           token-path = "%d/token";
           api-url = "${giteaCfg.settings.server.ROOT_URL}api/v1";
-          key-dir = "/var/lib/gitea-web/keys/%i";
-          authorized-keys-path = "/var/lib/gitea-web/authorized_keys.d/%i";
+          key-dir = "%t/gitea-web-secret-provider/%i/keys";
+          authorized-keys-path = "%t/gitea-web-secret-provider/%i/authorized_keys";
           rrsync-script = pkgs.writeShellScript "rrsync-chown" ''
             ${lib.getExe' pkgs.coreutils "mkdir"} -p -- "$1"
-            ${lib.getExe pkgs.rrsync} -wo -munge "$1"
-            ${pkgs.coreutils}/bin/chown -R gitea-web:gitea-web "$1"
+            exec ${lib.getExe pkgs.rrsync} -wo -munge "$1"
           '';
-          web-dir = "/var/lib/gitea-web/web";
+          web-dir = webDir;
           ssh-from = lib.concatStringsSep "," ciRunnerAddresses;
         };
       in "${giteaWebSecretProviderScript} ${args}";
+      ExecStartPost = "+${pkgs.coreutils}/bin/install -Dm0644 -o root -g root %t/gitea-web-secret-provider/%i/authorized_keys ${authorizedKeysDir}/gitea-web/%i";
 
-      User = "gitea-web";
-      Group = "gitea-web";
+      User = "gitea-web-secret-provider";
+      Group = "gitea-web-secret-provider";
 
-      StateDirectory = "gitea-web";
-      StateDirectoryMode = "0750";
+      RuntimeDirectory = "gitea-web-secret-provider/%i";
+      RuntimeDirectoryMode = "0700";
       LoadCredential = [
         "token:${config.sops.secrets."gitea/web-secret-provider/token".path}"
       ];
 
+      UMask = "0077";
       NoNewPrivileges = true;
       PrivateTmp = true;
       PrivateDevices = true;
@@ -119,12 +129,12 @@ in
 
   systemd.targets.timers.wants = map (org: "gitea-web-secret-provider@${org}.timer") organizations;
 
-  services.openssh.authorizedKeysFiles = map (org: "/var/lib/gitea-web/authorized_keys.d/${org}") organizations;
+  services.openssh.authorizedKeysFiles = map (org: "${authorizedKeysDir}/%u/${org}") organizations;
 
   users.users.nginx.extraGroups = [ "gitea-web" ];
   services.nginx.virtualHosts.${domain} = {
     enableACME = true;
-    root = "/var/lib/gitea-web/web";
+    root = webDir;
     extraConfig = ''
       disable_symlinks on from=$document_root;
     '';
