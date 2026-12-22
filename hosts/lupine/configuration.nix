@@ -4,7 +4,7 @@
     ./hardware-configuration/${lupineName}.nix
 
     (fp /base)
-    #./services/gitea-runner.nix
+    ./services/gitea-runner.nix
   ] ++ lib.optionals (lupineName == "lupine-5") [
     ./services/openvpn.nix
   ] ++ lib.optionals (lupineName == "lupine-4") [
