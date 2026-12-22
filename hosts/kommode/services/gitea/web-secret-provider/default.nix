@@ -101,19 +101,36 @@ in
       ];
 
       UMask = "0077";
+      CapabilityBoundingSet = "";
       NoNewPrivileges = true;
       PrivateTmp = true;
       PrivateDevices = true;
-      ProtectSystem = true;
+      ProtectSystem = "strict";
       ProtectHome = true;
+      ProtectProc = "invisible";
+      ProcSubset = "pid";
+      ProtectClock = true;
+      ProtectHostname = true;
       ProtectControlGroups = true;
+      ProtectKernelLogs = true;
       ProtectKernelModules = true;
       ProtectKernelTunables = true;
-      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+      ];
+      RestrictNamespaces = true;
       RestrictRealtime = true;
       RestrictSUIDSGID = true;
       MemoryDenyWriteExecute = true;
       LockPersonality = true;
+      SystemCallArchitectures = "native";
+      SystemCallFilter = [
+        "@system-service"
+        "~@privileged"
+        "~@resources"
+      ];
     };
   };
 
