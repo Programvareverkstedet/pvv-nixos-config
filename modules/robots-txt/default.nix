@@ -66,8 +66,8 @@ in
           default = true;
         };
 
-        path = lib.mkOption {
-          description = "The resulting path of the dir containing the robots.txt file";
+        target = lib.mkOption {
+          description = "The dir within `/etc/robots-txt` containing the robots.txt file";
           type = lib.types.path;
           readOnly = true;
           default = "/etc/robots-txt/${name}";

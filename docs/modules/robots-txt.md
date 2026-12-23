@@ -40,7 +40,7 @@ environment.robots-txt."my-service" = {
   ];
 
   # If you need to configure the path, otherwise -> "/etc/robots-txt/my-service/robots.txt"
-  path = "my-custom-path"; # /etc/robots-txt/my-custom-path/robots.txt
+  target = "my-custom-path"; # /etc/robots-txt/my-custom-path/robots.txt
 };
 ```
 
