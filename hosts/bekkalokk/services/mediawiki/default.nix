@@ -385,8 +385,8 @@ in {
     rate = "60r/m";
     burst = 30;
     exempt.addresses =
-       values.pvv.ipv4-space
-    ++ values.pvv.ipv6-space;
+       values.pvv.ipv4
+    ++ values.pvv.ipv6;
     exempt.cookies = map (suffix: "${cfg.database.name}${suffix}") [
       "_session"
       "UserID"
