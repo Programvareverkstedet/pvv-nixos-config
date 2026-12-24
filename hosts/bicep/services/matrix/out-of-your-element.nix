@@ -171,6 +171,9 @@ in
           proxyPass = "http://out-of-your-element";
         };
 
+        # Discord needs this endpoint to fetch media
+        "^~ /download/".proxyPass = "http://out-of-your-element";
+
         "^~ /api/message".return = "403";
 
         "= /metrics" = {
