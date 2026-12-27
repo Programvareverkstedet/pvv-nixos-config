@@ -197,6 +197,7 @@
                 inputs.sops-nix.nixosModules.sops
                 inputs.roowho2.nixosModules.default
                 self.nixosModules.emergency-access-ramdisk
+                self.nixosModules.nginx-cookie-challenge
                 self.nixosModules.python-http-handlers
                 self.nixosModules.rsync-pull-targets
               ])
@@ -365,6 +366,7 @@
       harmonia = ./modules/harmonia.nix;
       hugepages = ./modules/hugepages.nix;
       matrix-ooye = ./modules/matrix-ooye.nix;
+      nginx-cookie-challenge = ./modules/nginx/cookie-challenge.nix;
       python-http-handlers = ./modules/python-http-handlers.nix;
       robots-txt = ./modules/robots-txt;
       rsync-pull-targets = ./modules/rsync-pull-targets.nix;
