@@ -197,6 +197,50 @@ in
     MemoryMax = "256M";
   };
 
+  services.fluent-bit.settings = lib.mkIf cfg.enable {
+    parsers = [
+      {
+        name = "blackbox_exporter_logfmt";
+        format = "logfmt";
+      }
+    ];
+
+    pipeline.filters = lib.mkAfter (
+      [
+        {
+          name = "modify";
+          match = "journal.prometheus-blackbox-exporter.service";
+          remove = [ "level" ];
+        }
+        {
+          name = "parser";
+          match = "journal.prometheus-blackbox-exporter.service";
+          key_name = "message";
+          parser = "blackbox_exporter_logfmt";
+          reserve_data = true;
+        }
+      ]
+      ++ (lib.mapAttrsToList (k: v: {
+        name = "modify";
+        match = "journal.prometheus-blackbox-exporter.service";
+        condition = "Key_value_equals level ${k}";
+        set = "level ${v}";
+      }) {
+        ERROR = "error";
+        WARN = "warning";
+        INFO = "info";
+        DEBUG = "debug";
+      })
+      ++ [
+        {
+          name = "modify";
+          match = "journal.prometheus-blackbox-exporter.service";
+          add = [ "level info" ];
+        }
+      ]
+    );
+  };
+
   services.prometheus.scrapeConfigs = let
     scrapeCfgs = lib.mapAttrsToList (module: job: {
       job_name = "blackbox-${module}";
