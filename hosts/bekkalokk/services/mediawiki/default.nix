@@ -376,6 +376,20 @@ in {
     };
   };
 
+  environment.robots-txt."mediawiki" = {
+    virtualHosts."wiki.pvv.ntnu.no" = cfg.enable;
+    enableAntiScrapingRules = true;
+    rules = [
+      {
+        User-agent = "*";
+        Disallow = [
+          "/w/"
+          "/wiki/Special:"
+        ];
+      }
+    ];
+  };
+
   services.nginx.commonHttpConfig = lib.mkIf cfg.enable ''
     fastcgi_cache_path /var/cache/nginx/mediawiki levels=1:2 keys_zone=mediawiki:20m max_size=1g inactive=1d use_temp_path=off;
   '';

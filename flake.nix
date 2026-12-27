@@ -247,6 +247,7 @@
             inputs.pvv-nettsiden.nixosModules.default
             inputs.nettsiden-ssg.nixosModules.default
             inputs.qotd.nixosModules.default
+            self.nixosModules.robots-txt
           ];
         };
         ildkule = stableNixosConfig "ildkule" {
