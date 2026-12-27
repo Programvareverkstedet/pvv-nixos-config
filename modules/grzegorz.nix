@@ -35,7 +35,7 @@ in {
   systemd.user.timers.restart-greg-ng.unitConfig.ConditionUser = "greg";
 
   services.grzegorz-webui = {
-    enable = true;
+    enable = false;
     listenAddr = "127.0.0.1";
     listenPort = 42069;
     listenWebsocketPort = 42042;
@@ -111,7 +111,7 @@ in {
       };
     };
 
-    "${machine}-old.pvv.ntnu.no" = {
+    "${machine}-old.pvv.ntnu.no" = lib.mkIf grgw.enable {
       enableACME = true;
       serverAliases = [
         "${machine}-old.pvv.org"
