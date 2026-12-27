@@ -24,6 +24,11 @@ in {
     locations."/" = {
       proxyPass = "https://homeassistant";
       proxyWebsockets = true;
+      extraConfig = ''
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate ${./homer-selfsigned.crt};
+        proxy_ssl_name homer.pvv.ntnu.no;
+      '';
     };
   };
 
