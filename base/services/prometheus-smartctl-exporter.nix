@@ -67,4 +67,48 @@ in
       };
     };
   };
+
+  services.fluent-bit.settings = lib.mkIf cfg.enable {
+    parsers = [
+      {
+        name = "smartctl_exporter_logfmt";
+        format = "logfmt";
+      }
+    ];
+
+    pipeline.filters = lib.mkAfter (
+      [
+        {
+          name = "modify";
+          match = "journal.prometheus-smartctl-exporter.service";
+          remove = [ "level" ];
+        }
+        {
+          name = "parser";
+          match = "journal.prometheus-smartctl-exporter.service";
+          key_name = "message";
+          parser = "smartctl_exporter_logfmt";
+          reserve_data = true;
+        }
+      ]
+      ++ (lib.mapAttrsToList (k: v: {
+        name = "modify";
+        match = "journal.prometheus-smartctl-exporter.service";
+        condition = "Key_value_equals level ${k}";
+        set = "level ${v}";
+      }) {
+        ERROR = "error";
+        WARN = "warning";
+        INFO = "info";
+        DEBUG = "debug";
+      })
+      ++ [
+        {
+          name = "modify";
+          match = "journal.prometheus-smartctl-exporter.service";
+          add = [ "level info" ];
+        }
+      ]
+    );
+  };
 }
