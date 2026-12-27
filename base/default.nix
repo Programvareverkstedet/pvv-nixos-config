@@ -126,6 +126,7 @@
   };
 
   systemd.settings.Manager.RuntimeWatchdogSec = "1min";
+  boot.kernel.sysctl."kernel.panic" = lib.mkDefault 60;
 
   # users.mutableUsers = lib.mkDefault false;
 
