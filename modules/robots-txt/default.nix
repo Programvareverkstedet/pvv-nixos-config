@@ -53,8 +53,6 @@ let
   };
 in
 {
-  meta.doc = ../../docs/modules/robots-txt.md;
-
   options.environment.robots-txt = lib.mkOption {
     default = { };
     description = ''
