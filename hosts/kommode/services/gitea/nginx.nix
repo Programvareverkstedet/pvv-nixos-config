@@ -186,7 +186,7 @@ in
         '';
       };
 
-      "= /metrics" = {
+      "~ ^/metrics/*$" = {
         proxyPass = "http://gitea";
         extraConfig = ''
           allow ${values.hosts.ildkule.ipv4}/32;
