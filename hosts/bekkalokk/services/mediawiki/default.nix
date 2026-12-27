@@ -396,10 +396,30 @@ in {
   };
 
   systemd.services.mediawiki-init = lib.mkIf cfg.enable {
-    after = [ "sops-install-secrets.service" ];
+    after = [ "sops-install-secrets.service" "network-online.target" ];
     requires = [ "sops-install-secrets.service" ];
+    wants = [ "network-online.target" ];
+    # Upstream mistakes a broken connection for a missing table, and subsequently fails
+    # a bunch of times. We override it to just skip the entire "create database" phase
+    # altogether. We don't set up a new bekkalokk every day, let's just hope someone
+    # fixes it upstream eventually.
+    script = lib.mkForce ''
+      # Upstream's LocalSettings.php reads this, but we override $wgSecretKey
+      touch /var/lib/mediawiki/secret.key
+
+      ${lib.getExe cfg.phpPackage} ${cfg.finalPackage}/share/mediawiki/maintenance/run.php \
+        ${cfg.finalPackage}/share/mediawiki/maintenance/update.php \
+        --conf ${config.services.phpfpm.pools.mediawiki.phpEnv.MEDIAWIKI_CONFIG} \
+        --quick \
+        --skip-external-dependencies
+    '';
     serviceConfig = {
       UMask = lib.mkForce "0007";
+
+      # Otherwise it reruns every time the job runner restarts
+      RemainAfterExit = true;
+      Restart = "on-failure";
+      RestartSec = "30s";
     };
   };
 
@@ -457,7 +477,8 @@ in {
   systemd.services.mediawiki-jobrunner = lib.mkIf cfg.enable {
     description = "MediaWiki background job runner";
     after = [ "sops-install-secrets.service" "mediawiki-init.service" ];
-    requires = [ "sops-install-secrets.service" "mediawiki-init.service" ];
+    requires = [ "sops-install-secrets.service" ];
+    wants = [ "mediawiki-init.service" ];
     wantedBy = [ "multi-user.target" ];
     environment.MEDIAWIKI_CONFIG = config.services.phpfpm.pools.mediawiki.phpEnv.MEDIAWIKI_CONFIG;
     unitConfig.JoinsNamespaceOf = [ "phpfpm-mediawiki.service" ];
