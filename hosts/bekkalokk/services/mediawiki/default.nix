@@ -1,11 +1,8 @@
 { pkgs, lib, fp, config, values, ... }: let
   cfg = config.services.mediawiki;
 
-  # "mediawiki"
-  user = config.systemd.services.mediawiki-init.serviceConfig.User;
-
-  # "mediawiki"
-  group = config.users.users.${user}.group;
+  user = "mediawiki";
+  group = "mediawiki";
 
   simplesamlphp = pkgs.simplesamlphp;
 
@@ -287,15 +284,33 @@ in {
     '';
   };
 
-  # Cache directory for simplesamlphp
-  # systemd.services.phpfpm-mediawiki.serviceConfig.CacheDirectory = "mediawiki/simplesamlphp";
-  systemd.tmpfiles.settings."10-mediawiki"."/var/cache/mediawiki/simplesamlphp".d = lib.mkIf cfg.enable {
-    user = "mediawiki";
-    group = "mediawiki";
-    mode = "0770";
+  systemd.tmpfiles.settings."10-mediawiki" = lib.mkIf cfg.enable {
+    # Cache directory for simplesamlphp
+    "/var/cache/mediawiki/simplesamlphp".d = {
+      inherit user group;
+      mode = "0770";
+    };
+
+    # Upstream sets group=nginx in 00-nixos.conf, but we can override with a higher number
+    "/var/lib/mediawiki".z = {
+      inherit user group;
+      mode = "0750";
+    };
+    "/var/cache/mediawiki".z = {
+      inherit user group;
+      mode = "0750";
+    };
+    ${cfg.uploadsDir}.Z = {
+      inherit user group;
+      mode = "0750";
+    };
   };
 
-  users.groups.mediawiki.members = lib.mkIf cfg.enable [ "nginx" ];
+  # Upstream hardcodes user and group to nginx smh.
+  users.users.${user}.group = lib.mkIf cfg.enable (lib.mkForce group);
+  services.phpfpm.pools.mediawiki.group = lib.mkIf cfg.enable (lib.mkForce group);
+
+  users.groups.${group}.members = lib.mkIf cfg.enable [ "nginx" ];
 
   services.nginx.upstreams.phpfpm-mediawiki = lib.mkIf cfg.enable {
     servers."unix:${config.services.phpfpm.pools.mediawiki.socket}" = { };
@@ -428,6 +443,7 @@ in {
         --skip-external-dependencies
     '';
     serviceConfig = {
+      Group = lib.mkForce group;
       UMask = lib.mkForce "0007";
 
       # Otherwise it reruns every time the job runner restarts
