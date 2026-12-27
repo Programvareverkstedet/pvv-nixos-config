@@ -28,6 +28,14 @@ in
     };
   };
 
+  users.groups.rapl = lib.mkIf cfg.enable { };
+  services.udev.extraRules = let
+    chgrp = lib.getExe' pkgs.coreutils "chgrp";
+    chmod = lib.getExe' pkgs.coreutils "chmod";
+  in lib.mkIf cfg.enable ''
+    ACTION=="add|change", SUBSYSTEM=="powercap", TEST=="energy_uj", RUN+="${chgrp} rapl /sys%p/energy_uj", RUN+="${chmod} 0440 /sys%p/energy_uj"
+  '';
+
   systemd.services = lib.mkIf cfg.enable {
     "prometheus-node-exporter" = {
       wantedBy = lib.mkForce [ ];
@@ -35,6 +43,7 @@ in
       after = [ "prometheus-node-exporter.socket" ];
 
       serviceConfig = {
+        SupplementaryGroups = [ "rapl" ];
         Slice = "system-monitoring.slice";
         ManagedOOMPreference = "avoid";
         MemoryLow = "64M";
