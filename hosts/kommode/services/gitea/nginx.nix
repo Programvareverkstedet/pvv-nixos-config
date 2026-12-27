@@ -24,12 +24,6 @@ in
       include ${fingerprintBlockListFile};
     }
 
-    map "$request_method|$http_sec_fetch_site|$request_uri|$http_cookie" $gitea_cookie_challenge {
-      default "";
-      "~^GET\|same-origin\|/[^/]+/[^/]+/(issues|pulls)\?(.*&)?(labels|assignee|poster|mentioned|milestone|project)=.*\|$" block;
-      "~^GET\|[^|]*\|/[^/]+/[^/]+/(issues|pulls)\?(.*&)?(labels|assignee|poster|mentioned|milestone|project)=.*\|$" challenge;
-    }
-
     proxy_cache_path /var/cache/nginx/gitea-assets levels=1:2 keys_zone=gitea_assets:10m max_size=1g inactive=7d use_temp_path=off;
     proxy_cache_path /var/cache/nginx/gitea-authcheck levels=1:2 keys_zone=gitea_authcheck:10m max_size=64m inactive=10m use_temp_path=off;
   '';
@@ -110,6 +104,11 @@ in
         proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
         add_header X-Cache-Status $upstream_cache_status;
       '';
+
+      scrapeRateLimits = {
+        gitea_scrapers = { };
+        gitea_ratelimit_groups = { };
+      };
     in {
       "/" = {
         proxyPass = "http://gitea";
@@ -142,30 +141,32 @@ in
         rateLimits.gitea_ratelimit_groups = { };
       };
 
-      # Throttle per-IP access to commits, raws, blames, etc.
+      # Throttle per-IP access to commits, blames, issues, etc.
       # This should help mitigate bot abuse to some extent.
-      "~ ^/[^/]+/[^/]+/(src|raw|commits|commit|blame|archive|issues|pulls|compare)(/|$)" = {
+      "~ ^/[^/]+/[^/]+/(src|commits|commit|blame|issues|pulls|compare)(/|$)" = {
+        proxyPass = "http://gitea";
+        extraConfig = unauthenticatedFallback "@gitea_scrape_challenged";
+      };
+
+      # Often fetched by tools without cookies (e.g. curl).
+      "~ ^/[^/]+/[^/]+/((raw|archive)(/|$)|(commit|pulls|compare)/.+\\.(patch|diff)$)" = {
+        priority = 900; # Has to match before the location above.
         proxyPass = "http://gitea";
         extraConfig = unauthenticatedFallback "@gitea_scrape_limited";
       };
 
+      "@gitea_scrape_challenged" = {
+        proxyPass = "http://gitea";
+        # Blocked fingerprints should be rejected before being offered a cookie.
+        extraConfig = lib.mkOrder 400 fingerprintBlock;
+        cookieChallenge.enable = true;
+        rateLimits = scrapeRateLimits;
+      };
+
       "@gitea_scrape_limited" = {
         proxyPass = "http://gitea";
-        extraConfig = fingerprintBlock + ''
-          if ($gitea_cookie_challenge = block) {
-            return 403;
-          }
-
-          if ($gitea_cookie_challenge = challenge) {
-            add_header Set-Cookie "pvv_cookie_check=1; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax" always;
-            add_header Cache-Control "no-store" always;
-            return 302 $request_uri;
-          }
-        '';
-        rateLimits = {
-          gitea_scrapers = { };
-          gitea_ratelimit_groups = { };
-        };
+        extraConfig = fingerprintBlock;
+        rateLimits = scrapeRateLimits;
       };
 
       # This is only used for rate limiting, so we ignore the Cache-Control header,
