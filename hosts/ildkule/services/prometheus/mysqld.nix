@@ -35,6 +35,11 @@ in {
     exporters.mysqld = {
       enable = true;
       configFile = config.sops.templates."mysqld_exporter.conf".path;
+      extraFlags = [
+        "--collect.info_schema.clientstats"
+        "--collect.info_schema.processlist"
+        "--collect.info_schema.userstats"
+      ];
     };
   };
 
