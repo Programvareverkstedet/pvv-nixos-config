@@ -308,6 +308,11 @@
         kommode = stableNixosConfig "kommode" {
           overlays = [
             inputs.nix-gitea-themes.overlays.default
+
+            # TODO: drop when gitea 29.0.0 is available in nixpkgs
+            (final: prev: {
+              gitea = final.callPackage ./packages/gitea.nix { inherit (prev) gitea; };
+            })
           ];
           modules = [
             inputs.nix-gitea-themes.nixosModules.default
