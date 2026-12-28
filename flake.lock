@@ -65,11 +65,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796274758,
-        "narHash": "sha256-gMkKMWOFH5fklh1PRcZZ5CbafFpWXVwC3ALkoOWmQmk=",
+        "lastModified": 1797777415,
+        "narHash": "sha256-jhs9qCzdOOIBRJHG+QnZ/q6TSYOuuwGYQQX+KRUDiNQ=",
         "ref": "main",
-        "rev": "5f9027b72990367cc3343654a3fb493c75e135d4",
-        "revCount": 473,
+        "rev": "f29f6892dc4d7f2ed8f7b1b82664fc09244e3579",
+        "revCount": 474,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Projects/dibbler.git"
       },
@@ -165,11 +165,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1794877268,
-        "narHash": "sha256-YMdItwlD0fcHwHOoG3Eh1juU/Z2YYuaS+AuPf7uDrSQ=",
+        "lastModified": 1797777261,
+        "narHash": "sha256-6Sr+k6SafCu23anKgH66xOEQKuTpo4+ZLXoAi38zZOQ=",
         "ref": "main",
-        "rev": "c0e7302d5a417bbd4502c33e4b2706f6b132f82a",
-        "revCount": 112,
+        "rev": "5e4102287a8faff6bbbcfdf78d7c93fb7f4e74a6",
+        "revCount": 113,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Grzegorz/greg-ng.git"
       },
@@ -271,11 +271,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1784554069,
-        "narHash": "sha256-5UNUBVAAMEvLanAyOgm6yGZgKJoTAZ2gXavKbMH+6OA=",
+        "lastModified": 1797777654,
+        "narHash": "sha256-CD+MArtaVFcG0uOKL0xllaViteYsreew0nngIYSh0as=",
         "ref": "main",
-        "rev": "62ffa4f7de826ced2c2a8ad787695118589450bb",
-        "revCount": 48,
+        "rev": "9a4699e8b494061cde049820796654dac7c99bfc",
+        "revCount": 49,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Projects/minecraft-kartverket.git"
       },
@@ -352,11 +352,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796376507,
-        "narHash": "sha256-We7hcx5FphM1tVwJQ/cQcKgXa1czSuiD36jtUFa8xHQ=",
-        "rev": "54c086c09d2862907a1b90b4ca58e01923df8be4",
+        "lastModified": 1798479576,
+        "narHash": "sha256-jszlGEYwGOoq8h7ST7sxVVOlpPLNxDCpd2lkE42lwLk=",
+        "rev": "0f5b65be7c303103049a2807c10eeaea380fa8ff",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11-small/nixos-26.11.1179.54c086c09d28/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.11-small/nixos-26.11.3862.0f5b65be7c30/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -380,11 +380,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796380706,
-        "narHash": "sha256-I9/kcyw5I8V1AAnALPJdcpz76CvGLldlE/4Uy4M619U=",
-        "rev": "0324824d391a4e41433870897588d2e97cd8b812",
+        "lastModified": 1798441761,
+        "narHash": "sha256-C4jJq5Rhu0AxxDgXMtsoKCXau0xpU57TDjj4VuKxH0Q=",
+        "rev": "53b2ac5d564ce2195d3db12e8a771f0e65a00fae",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1136013.0324824d391a/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable-small/nixos-27.05pre1153677.53b2ac5d564c/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -617,11 +617,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "type": "github"
       },
       "original": {
@@ -671,11 +671,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790419706,
-        "narHash": "sha256-lo9mmjIvOnZviKPtjn+QnZf94Mf2TYIuHxXJQNTlg70=",
+        "lastModified": 1797777340,
+        "narHash": "sha256-RkjXdxhPi3HW+sCuZ2/UuNFS0o8GSsOtgxL+cMPOBY4=",
         "ref": "main",
-        "rev": "c46dfabd6216965b987a754969076b3affae91e9",
-        "revCount": 156,
+        "rev": "871358b1bac966b28a2f04188dbac9c2e6e8b659",
+        "revCount": 157,
         "type": "git",
         "url": "https://git.pvv.ntnu.no/Projects/worblehat.git"
       },
