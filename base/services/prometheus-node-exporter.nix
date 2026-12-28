@@ -11,9 +11,13 @@ in
 
     enabledCollectors = [
       "ethtool"
+      "logind"
+      "mountstats"
       "processes"
+      "qdisc"
       "softirqs"
       "systemd"
+      "tainted"
       "tcpstat"
     ];
   };
