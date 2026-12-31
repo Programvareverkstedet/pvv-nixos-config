@@ -1,15 +1,6 @@
 { lib, ... }:
 {
   services.nginx.virtualHosts =
-    let
-      mkSubdomain = subdomain: [
-        "${subdomain}.pvv.ntnu.no"
-        "www.${subdomain}.pvv.ntnu.no"
-        "${subdomain}.pvv.org"
-        "www.${subdomain}.pvv.org"
-      ];
-      mta-sts = mkSubdomain "mta-sts";
-    in
     lib.genAttrs
       [
         "pvv.ntnu.no"
@@ -37,9 +28,9 @@
         };
       })
     // {
-      "${lib.head mta-sts}" = {
+      "mta-sts.pvv.ntnu.no" = {
         enableACME = true;
-        serverAliases = lib.tail mta-sts;
+        serverAliases = [ "mta-sts.pvv.org" ];
 
         locations = {
           "= /.well-known/mta-sts.txt" = {
