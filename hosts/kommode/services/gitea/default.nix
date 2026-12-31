@@ -118,8 +118,8 @@ in {
       security = {
         SECRET_KEY = lib.mkForce "";
         SECRET_KEY_URI = "file:${config.sops.secrets."gitea/secret-key".path}";
-        EGRESS_MODE = "lax";
       };
+      egress.MODE = "lax";
       cache = {
         ADAPTER = "redis";
         HOST = "redis+socket://${config.services.redis.servers.gitea.unixSocket}?db=0";
