@@ -50,9 +50,12 @@ Note that the firewall is only as good as `root` perms on the box, with `root` y
       uid = config.users.users.my-service.uid;
 
       # `enforce` and `enableLogging` may be specified per user as well.
-      # A range that specifies `enableLogging` itself takes precedence over this.
+      # A range that specifies either of these itself takes precedence over this.
       enforce = true;
       enableLogging = false;
+
+      # Everything on the machine itself can be reached by default, including through its own external addresses.
+      allowLoopback = false;
 
       # These are shorthands that let you allow ports for any destination outside `deniedRanges`.
       allowedTCPPorts = [ 443 ];
