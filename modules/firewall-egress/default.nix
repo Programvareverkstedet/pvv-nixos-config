@@ -158,17 +158,32 @@ in {
         # renderList :: [a] -> String
         renderList = xs: "{ ${lib.concatMapStringsSep ", " toString xs} }";
 
+        # renderBlock :: String -> [String] -> String
+        renderBlock = header: lines: ''
+          ${header} {
+          ${lib.concatMapStringsSep "\n" (line: "  ${line}") lines}
+          }
+        '';
+
+        # renderSection :: String -> [String] -> String
+        renderSection = title: blocks: let
+          border = lib.concatStrings (lib.genList (_: "#") (lib.stringLength title + 4));
+        in lib.concatStringsSep "\n" ([
+          ''
+            ${border}
+            # ${title} #
+            ${border}
+          ''
+        ] ++ blocks);
+
         # denySet :: String -> String -> [DenyEntry] -> String
         denySet = name: family: entries: let
           addresses = lib.concatMap (entry: entry.${family}) entries;
-        in ''
-          set ${name} {
-            type ${family}_addr
-            flags interval
-            auto-merge
-            ${lib.optionalString (addresses != [ ]) "elements = ${renderList addresses}"}
-          }
-        '';
+        in renderBlock "set ${name}" ([
+          "type ${family}_addr"
+          "flags interval"
+          "auto-merge"
+        ] ++ lib.optional (addresses != [ ]) "elements = ${renderList addresses}");
 
         # denyChain :: { enforce :: Bool, enableLogging :: Bool } -> String
         denyChain = { enforce, enableLogging, ... }:
@@ -176,7 +191,7 @@ in {
           else if enableLogging then "deny-reject"
           else "deny-reject-silent";
 
-        # renderDeniedRanges :: String -> [DenyEntry] -> { sets :: String, jumps :: String }
+        # renderDeniedRanges :: String -> [DenyEntry] -> { sets :: [String], jumps :: [String] }
         renderDeniedRanges = prefix: entries: let
           entriesByChain = lib.groupBy denyChain (lib.filter (entry: entry.enable) entries);
 
@@ -187,17 +202,17 @@ in {
             { set = "${prefix}deny-logged"; chain = "deny-log"; }
           ];
         in {
-          sets = lib.concatMapStringsSep "\n" ({ set, chain }: let
+          sets = lib.concatMap ({ set, chain }: let
             entries = entriesByChain.${chain} or [ ];
-          in ''
-            ${denySet "${set}-v4" "ipv4" entries}
-            ${denySet "${set}-v6" "ipv6" entries}
-          '') groups;
+          in [
+            (denySet "${set}-v4" "ipv4" entries)
+            (denySet "${set}-v6" "ipv6" entries)
+          ]) groups;
 
-          jumps = lib.concatMapStringsSep "\n" ({ set, chain }: ''
-            ip daddr @${set}-v4 jump ${chain}
-            ip6 daddr @${set}-v6 jump ${chain}
-          '') groups;
+          jumps = lib.concatMap ({ set, chain }: [
+            "ip daddr @${set}-v4 jump ${chain}"
+            "ip6 daddr @${set}-v6 jump ${chain}"
+          ]) groups;
         };
 
         # withLoggingDefault :: Bool -> DenyEntry -> DenyEntry
@@ -236,45 +251,44 @@ in {
             port = portMatches rule;
           };
 
-        # renderUserChain :: String -> User -> String
-        renderUserChain = name: user: let
+        # renderRules :: AttrsOf Rule -> [String]
+        renderRules = rules: lib.concatLists (lib.mapAttrsToList renderRule rules);
+
+        # renderUser :: String -> User -> String
+        renderUser = name: user: let
           deniedRanges = renderDeniedRanges "user-${name}-" (
             map
               (entry: withLoggingDefault user.enableLogging entry // { enforce = entry.enforce || user.enforce; })
               (lib.attrValues cfg.deniedRanges ++ lib.attrValues user.deniedRanges)
           );
-        in ''
-          ${deniedRanges.sets}
+        in renderSection "User: ${name}" (deniedRanges.sets ++ [
+          (renderBlock "chain user-${name}" (
+            lib.optional user.allowLoopback "oif lo accept"
+            ++ renderRules user.allowedDestinations
+            ++ deniedRanges.jumps
+            ++ lib.optional (user.allowedTCPPorts != [ ]) "tcp dport ${renderList user.allowedTCPPorts} accept"
+            ++ lib.optional (user.allowedUDPPorts != [ ]) "udp dport ${renderList user.allowedUDPPorts} accept"
+            ++ [ "jump ${denyChain user}" ]
+          ))
+        ]);
 
-          chain user-${name} {
-            ${lib.optionalString user.allowLoopback "oif lo accept"}
-            ${lib.concatStringsSep "\n" (lib.concatLists (lib.mapAttrsToList renderRule user.allowedDestinations))}
-            ${deniedRanges.jumps}
-            ${lib.optionalString (user.allowedTCPPorts != [ ]) "tcp dport ${renderList user.allowedTCPPorts} accept"}
-            ${lib.optionalString (user.allowedUDPPorts != [ ]) "udp dport ${renderList user.allowedUDPPorts} accept"}
-            jump ${denyChain user}
-          }
-        '';
+        outputChain = renderBlock "chain output" (
+          [
+            "type filter hook output priority filter; policy accept;"
+            "ct state established,related accept"
+            "icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept"
+          ]
+          ++ lib.mapAttrsToList (name: user: "meta skuid ${toString user.uid} jump user-${name}") cfg.byUser
+          ++ [ "oif lo accept" ]
+          ++ renderRules cfg.allowedDestinations
+          ++ hostDeniedRanges.jumps
+        );
       in ''
-        ${hostDeniedRanges.sets}
-
-        chain output {
-          type filter hook output priority filter; policy accept;
-          ct state established,related accept
-          icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept
-
-          ${lib.concatStringsSep "\n" (
-            lib.mapAttrsToList (name: user: "meta skuid ${toString user.uid} jump user-${name}") cfg.byUser
-          )}
-
-          oif lo accept
-          ${lib.concatStringsSep "\n" (lib.concatLists (lib.mapAttrsToList renderRule cfg.allowedDestinations))}
-
-          ${hostDeniedRanges.jumps}
-        }
-
-        ${lib.concatStringsSep "\n" (lib.mapAttrsToList renderUserChain cfg.byUser)}
-
+        ${lib.concatStringsSep "\n" (
+          [ (renderSection "Hostwide + Jump Table" (hostDeniedRanges.sets ++ [ outputChain ])) ]
+          ++ lib.mapAttrsToList renderUser cfg.byUser
+        )}
+        ${renderSection "Deny Actions" [ ]}
         chain deny-log {
           ct state invalid accept
           counter
