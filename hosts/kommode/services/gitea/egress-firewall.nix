@@ -11,12 +11,6 @@ in {
 
       deniedRanges.ntnu = denyNtnu;
 
-      allowedTCPPorts = [
-        22
-        80
-        443
-      ];
-
       allowedDestinations = {
         postgres = {
           inherit (values.services.postgres) ipv4 ipv6;
