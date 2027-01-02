@@ -20,14 +20,19 @@ Note that the firewall is only as good as `root` perms on the box, with `root` y
     # If false, the service just logs what would have been denied.
     enforce = false;
 
+    # Whether or not to log rejected connections.
+    # Note that unenforced rule violations are always logged, ignoring this setting.
+    enableLogging = true;
+
     # Named address ranges to deny.
     # You may specify a single address, a CIDR range, a range from two IPs with a hyphen between.
     # Alternatively, you may specify a list of any of the above.
     deniedRanges.ntnu = {
       inherit (values.ntnu.all) ipv4 ipv6;
 
-      # You may also specify `enforce` per denied range.
+      # You may also specify `enforce` and `enableLogging` per denied range.
       enforce = true;
+      enableLogging = false;
     };
 
     # allowedDestinations lets you specify exceptions to the ranges, letting certain address-port combinations through.
@@ -43,6 +48,11 @@ Note that the firewall is only as good as `root` perms on the box, with `root` y
     byUser.service-user = {
       # Should be pinned, otherwise loading the nft rules might fail.
       uid = config.users.users.my-service.uid;
+
+      # `enforce` and `enableLogging` may be specified per user as well.
+      # A range that specifies `enableLogging` itself takes precedence over this.
+      enforce = true;
+      enableLogging = false;
 
       # These are shorthands that let you allow ports for any destination outside `deniedRanges`.
       allowedTCPPorts = [ 443 ];
