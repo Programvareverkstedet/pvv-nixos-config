@@ -83,11 +83,11 @@ Rules are matched from top to bottom, so the order in the generated ruleset deci
 inspect the contents statically using `nix eval`:
 
 ```console
-nix eval --raw .#nixosConfigurations.<host>.config.networking.nftables.tables.egress.content
+nix eval --raw .#nixosConfigurations.<host>.config.networking.nftables.tables.pvv-nixos-fw-egress.content
 ```
 
 To see what is currently loaded on a machine, run this as `root`:
 
 ```console
-nft list table inet egress
+nft list table inet pvv-nixos-fw-egress
 ```
