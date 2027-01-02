@@ -152,7 +152,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    networking.nftables.tables."egress" = {
+    networking.nftables.tables."pvv-nixos-fw-egress" = {
       family = "inet";
       content = let
         # renderList :: [a] -> String
