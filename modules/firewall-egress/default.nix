@@ -16,9 +16,13 @@ in {
           default = true;
         };
         enforce = lib.mkOption {
-          type = lib.types.bool;
-          default = cfg.enforce;
-          defaultText = lib.literalExpression "config.networking.firewall.egress.enforce";
+          type = with lib.types; nullOr bool;
+          default = null;
+          description = ''
+            Whether to reject connections to this range.
+
+            When null, it defaults to `byUser` or host-wide `enforce` depending on context.
+          '';
         };
         enableLogging = lib.mkOption {
           type = with lib.types; nullOr bool;
@@ -176,15 +180,6 @@ in {
           ''
         ] ++ blocks);
 
-        # denySet :: String -> String -> [DenyEntry] -> String
-        denySet = name: family: entries: let
-          addresses = lib.concatMap (entry: entry.${family}) entries;
-        in renderBlock "set ${name}" ([
-          "type ${family}_addr"
-          "flags interval"
-          "auto-merge"
-        ] ++ lib.optional (addresses != [ ]) "elements = ${renderList addresses}");
-
         # denyChain :: { enforce :: Bool, enableLogging :: Bool } -> String
         denyChain = { enforce, enableLogging, ... }:
           if !enforce then "deny-log"
@@ -195,33 +190,45 @@ in {
         renderDeniedRanges = prefix: entries: let
           entriesByChain = lib.groupBy denyChain (lib.filter (entry: entry.enable) entries);
 
-          groups = lib.optionals (entriesByChain ? deny-reject-silent) [
+          groups = [
             { set = "${prefix}deny-enforced-silent"; chain = "deny-reject-silent"; }
-          ] ++ [
             { set = "${prefix}deny-enforced"; chain = "deny-reject"; }
             { set = "${prefix}deny-logged"; chain = "deny-log"; }
           ];
-        in {
-          sets = lib.concatMap ({ set, chain }: let
-            entries = entriesByChain.${chain} or [ ];
-          in [
-            (denySet "${set}-v4" "ipv4" entries)
-            (denySet "${set}-v6" "ipv6" entries)
-          ]) groups;
 
-          jumps = lib.concatMap ({ set, chain }: [
-            "ip daddr @${set}-v4 jump ${chain}"
-            "ip6 daddr @${set}-v6 jump ${chain}"
-          ]) groups;
+          families = [
+            { type = "ipv4"; suffix = "v4"; match = "ip"; }
+            { type = "ipv6"; suffix = "v6"; match = "ip6"; }
+          ];
+
+          denySets = lib.pipe { group = groups; family = families; } [
+            (lib.mapCartesianProduct ({ group, family }: {
+              inherit (group) chain;
+              inherit (family) match type;
+              name = "${group.set}-${family.suffix}";
+              addresses = lib.concatMap (entry: entry.${family.type}) (entriesByChain.${group.chain} or [ ]);
+            }))
+            (lib.filter (set: set.addresses != [ ]))
+          ];
+        in {
+          sets = map ({ name, type, addresses, ... }: renderBlock "set ${name}" [
+            "type ${type}_addr"
+            "flags interval"
+            "auto-merge"
+            "elements = ${renderList addresses}"
+          ]) denySets;
+
+          jumps = map ({ name, chain, match, ... }: "${match} daddr @${name} jump ${chain}") denySets;
         };
 
-        # withLoggingDefault :: Bool -> DenyEntry -> DenyEntry
-        withLoggingDefault = default: entry: entry // {
-          enableLogging = if entry.enableLogging != null then entry.enableLogging else default;
+        # withDefaultsFrom :: { enforce :: Bool, enableLogging :: Bool } -> DenyEntry -> DenyEntry
+        withDefaultsFrom = defaults: entry: entry // {
+          enforce = if entry.enforce != null then entry.enforce else defaults.enforce;
+          enableLogging = if entry.enableLogging != null then entry.enableLogging else defaults.enableLogging;
         };
 
         hostDeniedRanges = renderDeniedRanges "" (
-          map (withLoggingDefault cfg.enableLogging) (lib.attrValues cfg.deniedRanges)
+          map (withDefaultsFrom cfg) (lib.attrValues cfg.deniedRanges)
         );
 
         # destinationMatches :: Rule -> [String]
@@ -257,9 +264,7 @@ in {
         # renderUser :: String -> User -> String
         renderUser = name: user: let
           deniedRanges = renderDeniedRanges "user-${name}-" (
-            map
-              (entry: withLoggingDefault user.enableLogging entry // { enforce = entry.enforce || user.enforce; })
-              (lib.attrValues cfg.deniedRanges ++ lib.attrValues user.deniedRanges)
+            map (withDefaultsFrom user) (lib.attrValues cfg.deniedRanges ++ lib.attrValues user.deniedRanges)
           );
         in renderSection "User: ${name}" (deniedRanges.sets ++ [
           (renderBlock "chain user-${name}" (
