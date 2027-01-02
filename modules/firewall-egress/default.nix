@@ -20,6 +20,15 @@ in {
           default = cfg.enforce;
           defaultText = lib.literalExpression "config.networking.firewall.egress.enforce";
         };
+        enableLogging = lib.mkOption {
+          type = with lib.types; nullOr bool;
+          default = null;
+          description = ''
+            Whether to log rejected connections to this range.
+
+            When null, it defaults to `byUser` or host-wide `enableLogging` depending on context.
+          '';
+        };
         ipv4 = lib.mkOption {
           type = addressesType;
           default = [ ];
@@ -59,6 +68,12 @@ in {
           type = lib.types.bool;
           default = cfg.enforce;
           defaultText = lib.literalExpression "config.networking.firewall.egress.enforce";
+        };
+        enableLogging = lib.mkOption {
+          type = lib.types.bool;
+          default = cfg.enableLogging;
+          defaultText = lib.literalExpression "config.networking.firewall.egress.enableLogging";
+          description = "Whether to log rejected connections from this user.";
         };
         allowLoopback = lib.mkOption {
           type = lib.types.bool;
@@ -101,6 +116,16 @@ in {
       '';
     };
 
+    enableLogging = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether to log rejected connections.
+
+        This has no effect on connections that are not enforced, those are always logged.
+      '';
+    };
+
     deniedRanges = lib.mkOption {
       type = lib.types.attrsOf denyEntryType;
       default = { };
@@ -133,9 +158,6 @@ in {
         # renderList :: [a] -> String
         renderList = xs: "{ ${lib.concatMapStringsSep ", " toString xs} }";
 
-        # entriesWith :: Bool -> [DenyEntry] -> [DenyEntry]
-        entriesWith = enforce: lib.filter (entry: entry.enable && entry.enforce == enforce);
-
         # denySet :: String -> String -> [DenyEntry] -> String
         denySet = name: family: entries: let
           addresses = lib.concatMap (entry: entry.${family}) entries;
@@ -147,8 +169,45 @@ in {
             ${lib.optionalString (addresses != [ ]) "elements = ${renderList addresses}"}
           }
         '';
-        # denyChain :: Bool -> String
-        denyChain = enforce: if enforce then "deny-reject" else "deny-log";
+
+        # denyChain :: { enforce :: Bool, enableLogging :: Bool } -> String
+        denyChain = { enforce, enableLogging, ... }:
+          if !enforce then "deny-log"
+          else if enableLogging then "deny-reject"
+          else "deny-reject-silent";
+
+        # renderDeniedRanges :: String -> [DenyEntry] -> { sets :: String, jumps :: String }
+        renderDeniedRanges = prefix: entries: let
+          entriesByChain = lib.groupBy denyChain (lib.filter (entry: entry.enable) entries);
+
+          groups = lib.optionals (entriesByChain ? deny-reject-silent) [
+            { set = "${prefix}deny-enforced-silent"; chain = "deny-reject-silent"; }
+          ] ++ [
+            { set = "${prefix}deny-enforced"; chain = "deny-reject"; }
+            { set = "${prefix}deny-logged"; chain = "deny-log"; }
+          ];
+        in {
+          sets = lib.concatMapStringsSep "\n" ({ set, chain }: let
+            entries = entriesByChain.${chain} or [ ];
+          in ''
+            ${denySet "${set}-v4" "ipv4" entries}
+            ${denySet "${set}-v6" "ipv6" entries}
+          '') groups;
+
+          jumps = lib.concatMapStringsSep "\n" ({ set, chain }: ''
+            ip daddr @${set}-v4 jump ${chain}
+            ip6 daddr @${set}-v6 jump ${chain}
+          '') groups;
+        };
+
+        # withLoggingDefault :: Bool -> DenyEntry -> DenyEntry
+        withLoggingDefault = default: entry: entry // {
+          enableLogging = if entry.enableLogging != null then entry.enableLogging else default;
+        };
+
+        hostDeniedRanges = renderDeniedRanges "" (
+          map (withLoggingDefault cfg.enableLogging) (lib.attrValues cfg.deniedRanges)
+        );
 
         # destinationMatches :: Rule -> [String]
         destinationMatches = rule:
@@ -179,30 +238,25 @@ in {
 
         # renderUserChain :: String -> User -> String
         renderUserChain = name: user: let
-          entries = lib.attrValues cfg.deniedRanges ++ lib.attrValues user.deniedRanges;
+          deniedRanges = renderDeniedRanges "user-${name}-" (
+            map
+              (entry: withLoggingDefault user.enableLogging entry // { enforce = entry.enforce || user.enforce; })
+              (lib.attrValues cfg.deniedRanges ++ lib.attrValues user.deniedRanges)
+          );
         in ''
-          ${denySet "user-${name}-deny-enforced-v4" "ipv4" (entriesWith true entries)}
-          ${denySet "user-${name}-deny-enforced-v6" "ipv6" (entriesWith true entries)}
-          ${denySet "user-${name}-deny-logged-v4" "ipv4" (entriesWith false entries)}
-          ${denySet "user-${name}-deny-logged-v6" "ipv6" (entriesWith false entries)}
+          ${deniedRanges.sets}
 
           chain user-${name} {
             ${lib.optionalString user.allowLoopback "oif lo accept"}
             ${lib.concatStringsSep "\n" (lib.concatLists (lib.mapAttrsToList renderRule user.allowedDestinations))}
-            ip daddr @user-${name}-deny-enforced-v4 jump deny-reject
-            ip6 daddr @user-${name}-deny-enforced-v6 jump deny-reject
-            ip daddr @user-${name}-deny-logged-v4 jump ${denyChain user.enforce}
-            ip6 daddr @user-${name}-deny-logged-v6 jump ${denyChain user.enforce}
+            ${deniedRanges.jumps}
             ${lib.optionalString (user.allowedTCPPorts != [ ]) "tcp dport ${renderList user.allowedTCPPorts} accept"}
             ${lib.optionalString (user.allowedUDPPorts != [ ]) "udp dport ${renderList user.allowedUDPPorts} accept"}
-            jump ${denyChain user.enforce}
+            jump ${denyChain user}
           }
         '';
       in ''
-        ${denySet "deny-enforced-v4" "ipv4" (entriesWith true (lib.attrValues cfg.deniedRanges))}
-        ${denySet "deny-enforced-v6" "ipv6" (entriesWith true (lib.attrValues cfg.deniedRanges))}
-        ${denySet "deny-logged-v4" "ipv4" (entriesWith false (lib.attrValues cfg.deniedRanges))}
-        ${denySet "deny-logged-v6" "ipv6" (entriesWith false (lib.attrValues cfg.deniedRanges))}
+        ${hostDeniedRanges.sets}
 
         chain output {
           type filter hook output priority filter; policy accept;
@@ -216,10 +270,7 @@ in {
           oif lo accept
           ${lib.concatStringsSep "\n" (lib.concatLists (lib.mapAttrsToList renderRule cfg.allowedDestinations))}
 
-          ip daddr @deny-enforced-v4 jump deny-reject
-          ip6 daddr @deny-enforced-v6 jump deny-reject
-          ip daddr @deny-logged-v4 jump deny-log
-          ip6 daddr @deny-logged-v6 jump deny-log
+          ${hostDeniedRanges.jumps}
         }
 
         ${lib.concatStringsSep "\n" (lib.mapAttrsToList renderUserChain cfg.byUser)}
@@ -235,6 +286,13 @@ in {
           ct state invalid drop
           counter
           limit rate 10/minute burst 50 packets log prefix "egress-deny: " flags skuid level info
+          meta l4proto tcp reject with tcp reset
+          reject with icmpx admin-prohibited
+        }
+
+        chain deny-reject-silent {
+          ct state invalid drop
+          counter
           meta l4proto tcp reject with tcp reset
           reject with icmpx admin-prohibited
         }
